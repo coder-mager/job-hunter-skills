@@ -1,0 +1,84 @@
+# Job Hunter Skills
+
+Two reusable AI-agent skills for job hunting, written to be dropped into any assistant
+that supports Markdown skills (Hermes Agent, Claude Code, Cursor, Codex, ...):
+
+| Skill | Scope |
+|---|---|
+| `skills/global-job-hunter-pro` | Overseas roles with visa sponsorship + Embassy / Diplomatic Mission (LES) vacancies. 30+ markets, EURES + national PES portals, sponsor-register verification. |
+| `skills/local-job-hunter-pro` | Local market roles (default: Indonesia — editable), including remote-local, with a compensation floor. |
+
+They share one design rule: **the skill files contain process, never candidate data.**
+Every personal fact lives in `references/candidate-facts.md`, which you fill yourself.
+
+## Why this exists
+
+Most "AI job search" prompts produce invented listings and inflated claims. These skills encode
+the opposite: grounded screening gates, direct-posting-URL rules, honest status vocabulary,
+and an explicit forbidden-claims list so the assistant cannot overstate your CV.
+
+## Install
+
+1. Copy both skill folders into your agent's skill directory.
+   - Hermes Agent: `~/.hermes/skills/career/` (or `AppData/Local/hermes/profiles/<profile>/skills/career/` on Windows).
+   - Claude Code / other: wherever your agent reads Markdown skills from.
+2. Copy `candidate-facts.template.md` into **each** skill as `references/candidate-facts.md`.
+3. Fill it in. Every `TODO` must go. This is the only file with your personal data.
+4. Run: *"Find me project accountant roles in the UK that offer visa sponsorship."*
+
+The skills will refuse to search while the facts file is still a template — that is intentional.
+
+## What each skill does
+
+- **Discovery** — mandatory live search, priority order: employer ATS first, then official
+  national employment-service portals, then major boards. Aggregators are never the apply link.
+- **Screening** — hard gates before anything is recommended:
+  - Global: at least one explicit sponsorship green flag in the JD, zero red flags
+    (`no sponsorship`, `must have the right to work`, `citizenship required`, ...).
+    Optional layer 2: check the country's official sponsor register (UK, NZ, AU, NL, IE, CA).
+  - Local: open + unexpired + legitimate employer + at/above your compensation floor.
+- **Ranking** — a 5-dimension 1.0–5.0 rubric, so a batch is comparable instead of a vibe.
+- **Tracking** — writes to a spreadsheet (Google Sheets or local `.xlsx`) with de-duplication
+  on two keys, stable IDs, and a preserved status history.
+- **Status sync** — reads recruiter mail and proposes status changes; never writes without
+  confirmation; never auto-marks an offer.
+- **Follow-ups** — drafts only, capped at 2 per application, never auto-sent.
+- **Gap analysis** — recurring missing skills across postings → upskilling plan.
+
+## Design constraints worth knowing
+
+- **No fabricated listings.** The skill forbids reusing anything from chat history; every row
+  must be a live, resolvable, individual posting URL.
+- **No fabricated contacts.** No guessing HR emails or job IDs. A status string
+  (`Not published — apply via ATS`) is a valid fill; a made-up address is not.
+- **No unattended applications.** Portals that need login or hit a bot wall are handed to the
+  human via a preview pane. The agent never types a password or clicks Submit.
+- **No invented CV facts.** `candidate-facts.md` §6 (`Forbidden claims`) is binding.
+- **Employer-neutral.** Nothing here assumes a country, seniority, industry, or job track.
+  The role clusters are examples — rewrite them for your field.
+
+## Customising for a non-finance career
+
+The examples (project accounting, payroll, treasury...) are the original author's tracks.
+Edit these sections and the skill still works:
+
+- `## Target Role Clusters` — your 3–6 role families.
+- `## Candidate Profile` search policy — language, seniority, employment type.
+- `Local`'s `## Compensation Floor` — your number, or delete the section.
+
+Everything else (gates, URL rules, tracker mechanics, follow-up cadence) is domain-neutral.
+
+## Privacy
+
+`candidate-facts.md` holds identity, contact details, employer history and salary floor.
+It is git-ignored here on purpose. If you fork this repo for a public template, commit only
+`candidate-facts.template.md`.
+
+## Files that require your own credentials
+
+- Google Sheets writing: your own OAuth token (`google_token.json`). Nothing ships authenticated.
+- No other credentials are needed. Never put a token in these files.
+
+## License
+
+MIT — see `LICENSE`. The process is free to reuse; your candidate data stays yours.

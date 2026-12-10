@@ -1,0 +1,21 @@
+# To keep your filled copy out of public pushes: commit only the template, then
+#   git update-index --skip-worktree skills/global-job-hunter-pro/references/candidate-facts.md
+#   git update-index --skip-worktree skills/local-job-hunter-pro/references/candidate-facts.md
+# (skip-worktree holds until you change the file again — or work in a private clone.)
+
+# Credentials
+google_token.json
+google_client_secret.json
+client_secret*.json
+*.pem
+.env
+
+# Tracker exports with real application data
+*.csv
+*.xlsx
+!**/examples/*.csv
+
+# OS noise
+Thumbs.db
+desktop.ini
+.DS_Store
