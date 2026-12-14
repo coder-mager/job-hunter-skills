@@ -52,7 +52,11 @@ The skills will refuse to search while the facts file is still a template — th
 - **No fabricated contacts.** No guessing HR emails or job IDs. A status string
   (`Not published — apply via ATS`) is a valid fill; a made-up address is not.
 - **No unattended applications.** Portals that need login or hit a bot wall are handed to the
-  human via a preview pane. The agent never types a password or clicks Submit.
+  human via a preview pane. The agent never types a password or clicks Submit. A published
+  employer/HR address is a legitimate second channel — but the agent drafts only; the user sends.
+- **A search that writes nothing is not finished.** When the user asks to find/refresh jobs, the
+  shortlist must land in the tracker in the same turn (dedupe → append → read back → report).
+  A chat-only table is the most common cause of rework.
 - **No invented CV facts.** `candidate-facts.md` §6 (`Forbidden claims`) is binding.
 - **Employer-neutral.** Nothing here assumes a country, seniority, industry, or job track.
   The role clusters are examples — rewrite them for your field.
@@ -76,7 +80,12 @@ It is git-ignored here on purpose. If you fork this repo for a public template, 
 
 ## Files that require your own credentials
 
-- Google Sheets writing: your own OAuth token (`google_token.json`). Nothing ships authenticated.
+- Google Sheets writing: your own OAuth token (`google_token.json` + `google_client_secret.json`).
+  Nothing ships authenticated. Two failure modes, different fixes: `ModuleNotFoundError: No module
+  named 'google'` means the wrong interpreter (use one with `googleapiclient` installed), while
+  `NOT_AUTHENTICATED` / `invalid_grant` means the token itself needs re-consent. Only fall back to a
+  local `.xlsx` export when the token genuinely fails, and say which failure it was.
+- An existing token file is not proof the write works — probe one tab-metadata read before the batch.
 - No other credentials are needed. Never put a token in these files.
 
 ## License
