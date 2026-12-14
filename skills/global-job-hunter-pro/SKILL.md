@@ -1,7 +1,7 @@
 ---
 name: global-job-hunter-pro
 description: Mandatory live-search overseas job discovery across all seniority levels (Junior to Senior), batch ranking, strict Layer-1 JD visa-sponsorship screening (explicit green-flag keywords required, zero red flags), optional Layer-2 immigration sponsor info, Embassy & Diplomatic Mission (LES) job search in the candidate's home city using strictly individual open posting URLs, Gmail status sync, follow-ups, upskilling, LinkedIn optimization, and spreadsheet tracking across the role tracks defined in the skill, in AU, NZ, CA, UK, USA, UAE, SG, TH, PH, and all European/EEA/EFTA markets (EU/EURES and 31 national PES portals). Prioritizes direct company/embassy ATS URLs first, then official national PES, expat-friendly & major job boards.
-version: "2.0.1"
+version: "2.0.2"
 author: "Djolly Pranata (generalized for public reuse)"
 license: "MIT"
 metadata:
@@ -31,7 +31,7 @@ An integrated workflow for discovering (strictly via **mandatory live web search
 
 Do NOT hardcode candidate facts in this skill. Read the facts file of whoever is using it — in this order:
 
-1. `references/candidate-facts.md` inside this skill directory (the fillable template **you must complete before the first run**).
+1. `references/candidate-facts.md` inside this skill directory — a local, git-ignored copy of `candidate-facts.template.md` at the repo root (**you must create and fill it before the first run**). It is not shipped with the repo.
 2. If you also run `ats-application-coach-pro`, `../ats-application-coach-pro/references/candidate-facts.md` wins — reconcile the two rather than maintaining duplicates.
 3. If both job-hunter skills are installed, `global-job-hunter-pro/references/candidate-facts.md` wins; keep the local copy identical.
 
@@ -66,6 +66,14 @@ Never restrict searches solely to one job title or Senior titles. Search across 
   - Never claim parent-subsidiary group consolidation; use multi-project cash flow reporting, financial compilation, and inter-project account reconciliation.
   - Never claim a full Software Engineer title; position as a finance and accounting professional who builds practical internal ERP workflows, automation, and BI tools.
   - Never reference outdated 2016 ISO 9001:2015 Internal Auditor certificates.
+
+## Handoff
+
+After a role passes screening, hand off to `ats-application-coach-pro` (CV + 1-page cover letter `.docx`) and only then to application submission. Do not write application documents inside this skill; it discovers, screens, ranks, and tracks.
+
+## Tool portability
+
+This skill is written for Hermes Agent. Two of its recipes assume Hermes tools: the preview-pane handoff (`desktop_preview` / `drive_preview` → `references/apply-via-preview-pane.md`) and Gmail access via the `google-workspace` skill. On another agent (Claude Code, Cursor, Codex, …) those do not exist: open the posting URL in whatever browser tool you have, let the user log in and submit, and record the result — never substitute a typed credential or an invented confirmation.
 
 ## Workflow Steps
 
@@ -144,7 +152,7 @@ Before adding ANY role to the Master Plan or recommending an application:
 ### 3\. Single Master Plan Google Sheet Updates & Gmail Status Sync
 
   - Always update the user's single native Google Sheets Master Plan via the `google-workspace` skill. Never generate duplicate v2/v3/v4 Excel files unless explicitly asked for an offline export.
-  - **Credential caveat:** you must supply your own Google OAuth token (`google_token.json` / `google_client_secret.json`); nothing ships authenticated here. Two things bite when calling the Sheets API directly: the system `python3`/`python` often lacks the `google` packages (`ModuleNotFoundError: No module named 'google'`), and `gws` CLI may be absent. Run every API snippet under the interpreter that has `googleapiclient` installed (or a venv) and load the token with `Credentials.from_authorized_user_file(...)` → `build('sheets','v4')`, per the `google-workspace` skill → `references/sheets-bulk-write.md`. Only fall back to a local `.xlsx` export if that token genuinely reports `NOT_AUTHENTICATED`.
+  - **Credential caveat:** you must supply your own Google OAuth token (`google_token.json` / `google_client_secret.json`); nothing ships authenticated here. Two things bite when calling the Sheets API directly: the system `python3`/`python` often lacks the `google` packages (`ModuleNotFoundError: No module named 'google'`), and `gws` CLI may be absent. Run every API snippet under the interpreter that has `googleapiclient` installed (or a venv) and load the token with `Credentials.from_authorized_user_file(...)` → `build('sheets','v4')`, per the `sheets-bulk-write` reference inside the `google-workspace` skill (not this repo). Only fall back to a local `.xlsx` export if that token genuinely reports `NOT_AUTHENTICATED`.
   - Preserve all user-entered Application Statuses, Date Applied, Follow-Up Dates, and notes.
   - **Tab layout — one tab per MARKET, never per work arrangement.** Reference tab layout: `Job Tracker (INTL)` (overseas + remote/all-work-type roles), `Job Tracker (LOCAL)`, `Embassy Jobs`, `Embassy Career Database`, `CPNS & BUMN Indonesia`, `Dashboard`, `Visa & Strategy Guide`. Enumerate them from `spreadsheets().get()` metadata before addressing any range — the displayed title can differ from the API name.
   - **Work arrangement is a column, not a tab.** Onsite / Hybrid / Remote / Remote (Part-Time) / Remote (Contract) go in a `Work Type` column; pay goes in an adjacent `Salary / Rate` column (keep the currency/period as text, e.g. `USD 110,000-170,000/year`, `USD 25-55/hour`). Merging a remote-only tab into the main tracker is the preferred shape — fewer tabs to monitor, and the Dashboard only ever had to read one.
@@ -152,7 +160,7 @@ Before adding ANY role to the Master Plan or recommending an application:
   - **Hide before deleting.** A consumed tab gets `batchUpdate` → `updateSheetProperties {hidden: true}`, not `deleteSheet`. Report the merge as done + reversible, and ask separately before permanent deletion.
   - **Verify the merge against the backup, not from memory.** After appending, re-read the merged block and match source rows to target rows by company/posting identity, re-count total data rows, and re-check ID uniqueness (`collections.Counter`).
   - **Leave `Work Type` blank when the row carries no evidence.** Never infer onsite/remote from job title, company, or country alone; list the blanks for the user to classify instead of guessing.
-  - **Gmail Pipeline Sync (Propose-Before-Write):** When asked to check application updates, search Gmail for recruiter replies, interview invites, assessments, rejections, or offers matching tracked companies or embassies. Present a batch summary citing each source email and ask for user confirmation before updating statuses in the Master Plan Google Sheet. Never auto-mark an offer as accepted or declined.
+  - **Gmail Pipeline Sync (Propose-Before-Write):** When asked to check application updates, search Gmail for recruiter replies, interview invites, assessments, rejections, or offers matching tracked companies or embassies. Full recipe — OAuth scope, multipart/HTML extraction traps, role-based (not company-based) row matching, status vocabulary — in `references/gmail-status-sync.md`. Present a batch summary citing each source email and ask for user confirmation before updating statuses in the Master Plan Google Sheet. Never auto-mark an offer as accepted or declined.
 
 ### 4\. Outcome Tracking, Follow-Up Cadence & Upskilling Roadmap
 

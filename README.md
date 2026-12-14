@@ -28,6 +28,11 @@ and an explicit forbidden-claims list so the assistant cannot overstate your CV.
 
 The skills will refuse to search while the facts file is still a template — that is intentional.
 
+**Portability honest note.** Written for Hermes Agent, and two recipes use Hermes-only tools
+(preview pane, `google-workspace` for Sheets/Gmail). On Claude Code / Cursor / Codex the screening,
+ranking and tracker logic still works, but you will do the browser and spreadsheet steps yourself —
+both skills carry a `## Tool portability` section saying exactly that.
+
 ## What each skill does
 
 - **Discovery** — mandatory live search, priority order: employer ATS first, then official
@@ -75,8 +80,12 @@ Everything else (gates, URL rules, tracker mechanics, follow-up cadence) is doma
 ## Privacy
 
 `candidate-facts.md` holds identity, contact details, employer history and salary floor.
-It is git-ignored here on purpose. If you fork this repo for a public template, commit only
-`candidate-facts.template.md`.
+**No filled copy is tracked in this repo.** `skills/*/references/candidate-facts.md` is git-ignored;
+copy `candidate-facts.template.md` into each skill's `references/` yourself and fill that copy.
+Commit only the template. If you forked before this rule landed, run
+`git rm --cached skills/*/references/candidate-facts.md` and treat any earlier commit as leaked:
+an address, phone number or salary floor pushed to a public repo is public forever — rotate what
+you can and rewrite history if the repo is yours.
 
 ## Files that require your own credentials
 

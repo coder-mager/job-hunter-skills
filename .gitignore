@@ -1,7 +1,6 @@
-# To keep your filled copy out of public pushes: commit only the template, then
-#   git update-index --skip-worktree skills/global-job-hunter-pro/references/candidate-facts.md
-#   git update-index --skip-worktree skills/local-job-hunter-pro/references/candidate-facts.md
-# (skip-worktree holds until you change the file again — or work in a private clone.)
+# Candidate data — never commit a filled copy.
+# Copy candidate-facts.template.md into each skill's references/ and fill it there;
+# skills/*/references/candidate-facts.md is ignored so `git add -A` cannot leak it.
 
 # Credentials
 google_token.json
@@ -9,6 +8,8 @@ google_client_secret.json
 client_secret*.json
 *.pem
 .env
+
+skills/*/references/candidate-facts.md
 
 # Tracker exports with real application data
 *.csv

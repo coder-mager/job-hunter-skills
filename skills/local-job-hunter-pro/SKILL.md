@@ -1,7 +1,7 @@
 ---
 name: local-job-hunter-pro
 description: Mandatory live-search local job discovery in the candidate's own market across all seniority levels (Staff/Officer to Manager/Senior), batch ranking, strict Layer-1 JD screening (active open status, verified direct URL, location/work-arrangement fit, zero expired/scam postings), Embassy & Diplomatic Mission (LES) job search in the candidate's home city, Gmail status sync, follow-ups, upskilling, LinkedIn optimization, and spreadsheet tracking (Job Tracker (LOCAL) tab) across the role tracks defined in the skill, in the candidate's home region, country-wide, and remote-local. Only roles at or above the candidate's compensation floor (set in `references/candidate-facts.md`) qualify; sub-floor roles are ranked last and flagged. Use whenever the user asks to find, refresh, screen, rank, or track local jobs.
-version: "2.0.1"
+version: "2.0.2"
 author: "Djolly Pranata (generalized for public reuse)"
 license: "MIT"
 metadata:
@@ -30,7 +30,7 @@ An integrated workflow for discovering (strictly via **mandatory live web search
 
 Do NOT hardcode candidate facts in this skill. Read the facts file of whoever is using it — in this order:
 
-1. `references/candidate-facts.md` inside this skill directory (the fillable template **you must complete before the first run**).
+1. `references/candidate-facts.md` inside this skill directory — a local, git-ignored copy of `candidate-facts.template.md` at the repo root (**you must create and fill it before the first run**). It is not shipped with the repo.
 2. If you also run `ats-application-coach-pro`, `../ats-application-coach-pro/references/candidate-facts.md` wins — reconcile the two rather than maintaining duplicates.
 3. If both job-hunter skills are installed, `global-job-hunter-pro/references/candidate-facts.md` wins; keep this copy identical.
 
@@ -79,6 +79,10 @@ Search across all tracks and all seniority levels grounded in the candidate's CV
 
 After a role passes screening, hand off to `ats-application-coach-pro` (CV + 1-page cover letter `.docx`) and only then to application submission. Do not write application documents inside this skill; it discovers, screens, ranks, and tracks.
 
+## Tool portability
+
+This skill is written for Hermes Agent. Two of its recipes assume Hermes tools: the Jobstreet applied-list read (`desktop_preview` → `references/jobstreet-applications-read.md`) and Sheets/Gmail access via the `google-workspace` skill. On another agent (Claude Code, Cursor, Codex, …) those do not exist: open the URL in whatever browser tool you have, let the user log in, and record the result — never substitute a typed credential or an invented confirmation. Offline Sheets fallback: `references/sheet-export-csv.md`.
+
 ## Workflow Steps
 
 ### 1. Live Multi-Portal Local Search with Strict Source Priority & Direct Individual URLs
@@ -108,8 +112,8 @@ Before adding ANY role to `Job Tracker (LOCAL)` or recommending an application:
 
 ### 3. Single Master Plan Google Sheet Updates (`Job Tracker (LOCAL)`) & Gmail Status Sync
 
-- Always update the user's single native Google Sheets Master Plan on the `Job Tracker (LOCAL)` tab, using the `google-workspace` skill (`scripts/google_api.py` / `gws` if installed). Keep `Job Tracker (INTL)` strictly for overseas roles, and never create duplicate Excel files unless explicitly requested.
-- **Credential caveat:** nothing ships authenticated — you must supply your own Google OAuth token (`google_token.json` / `google_client_secret.json`), see the `google-workspace` skill. Two things bite when calling the Sheets API directly: the system `python3`/`python` often lacks the `google` packages (`ModuleNotFoundError: No module named 'google'`), and the `gws` CLI may be absent. Run every API snippet under the interpreter that actually has `googleapiclient` installed (or a venv) and load the token with `Credentials.from_authorized_user_file(...)` → `build('sheets','v4')`, per the `google-workspace` skill → `references/sheets-bulk-write.md`. **A token file that exists is not proof the write will work** — probe with one read of the tab metadata before the batch. Only fall back to a local `.xlsx` export when the token genuinely reports `NOT_AUTHENTICATED` (or the proxy/scope blocks writes), and say which of the two it was.
+- Always update the user's single native Google Sheets Master Plan on the `Job Tracker (LOCAL)` tab, using the `google_api.py` script inside the `google-workspace` skill (or `gws` if installed). Keep `Job Tracker (INTL)` strictly for overseas roles, and never create duplicate Excel files unless explicitly requested. Those two paths belong to `google-workspace`, not to this skill.
+- **Credential caveat:** nothing ships authenticated — you must supply your own Google OAuth token (`google_token.json` / `google_client_secret.json`), see the `google-workspace` skill. Two things bite when calling the Sheets API directly: the system `python3`/`python` often lacks the `google` packages (`ModuleNotFoundError: No module named 'google'`), and the `gws` CLI may be absent. Run every API snippet under the interpreter that actually has `googleapiclient` installed (or a venv) and load the token with `Credentials.from_authorized_user_file(...)` → `build('sheets','v4')`, per the `sheets-bulk-write` reference inside the `google-workspace` skill (not this repo). **A token file that exists is not proof the write will work** — probe with one read of the tab metadata before the batch. Only fall back to a local `.xlsx` export when the token genuinely reports `NOT_AUTHENTICATED` (or the proxy/scope blocks writes), and say which of the two it was. Offline fallback recipe: `references/sheet-export-csv.md`.
 
 **Storage-full blocker:** Even with valid OAuth, a Google Sheets file may be uneditable if the Google Drive storage quota is exceeded. The error `Penyimpanan penuh / Storage is full` blocks all write operations (`openpyxl.save()`, API edits). When this occurs, export the sheet data via `export?format=csv&gid=<gid>` for read-only analysis, report the condition to the user, and do not attempt write operations until the user clears Drive storage or provides an alternative file path.
 - Preserve all user-entered Application Statuses, Date Applied, Follow-Up Dates, and notes.
