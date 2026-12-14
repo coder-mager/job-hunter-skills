@@ -2,6 +2,37 @@
 
 Goal: fill the tracker's `HR Email` column with a real, employer-owned address — or record an honest non-email status. Never invent an address, never paste an aggregator's contact as if it were the employer's.
 
+## Tier 0 — free local sweep first (no paid API)
+
+Before chasing human contacts page by page, script the sweep yourself: resolve candidate domains,
+score them, dry-run, then write `HR Email` / `Apply Channel` keyed by the posting URL.
+
+Evidence tiers, highest first: **published** (email in the posting text, or a `mailto:`/`@`
+hit on the employer's homepage, `/about`, `/careers`, `/contact`) → **pattern** (role address
+`careers@ / recruitment@ / hr@ / jobs@ / talent@ / apply@` on a *confirmed* employer domain) →
+**status string**.
+
+Hard rules learned the hard way:
+
+- **Port 25 is usually blocked on a normal office/ISP host.** SMTP handshake verification is
+  impossible on-box, so a pattern address is NEVER "verified" — it is an unverified guess that
+  may bounce. Write it as `pattern (MX ok, unverified)` and never promise a reply rate. Do not
+  build a paid Monid / contactout / email-finder dependency for this: free-only is the default.
+- **MX existence is the only local signal.** DNS-over-HTTPS (`https://dns.google/resolve?name=X&type=MX`)
+  works with stdlib and no `dnspython`; a domain with no MX cannot receive mail, so drop it.
+- **Clearbit autocomplete (`autocomplete.clearbit.com/v1/companies/suggest`, keyless) is a homonym machine.**
+  `V&D Engineering` → `vdownloader.com`, `Leonardo UK` → `leonardo.ru`, `ACCA` → `acca.it`, `ACCA`
+  exact-name → `accaglobal.com`. Accept a hit ONLY when its company name exactly equals the cleaned
+  employer name, and then require the domain's own homepage to mention that name. A plausible-but-wrong
+  address is worse than a blank cell.
+- **Strip the legal suffix before matching** (`Pty Ltd`, `Ltd`, `LLC`, `GmbH`, `Group`, `Services`,
+  `Holdings`, …) and trim trailing ` &-.` — `Harmonic (UK) Ltd.` must not become `Harmonic .`.
+- **A posting host is not an employer domain.** Empty a job board's host (`jobs.accaglobal.com`)
+  from the domain resolution; only a non-board host counts, and even then it must pass the
+  homepage name check.
+- Status strings, not blanks: `Not published — domain unconfirmed`, `Not published — none`, plus
+  the existing `Not published — apply via LinkedIn/ATS` family.
+
 ## Decision order
 
 1. **Employer's own ATS / official job board page** — scrape the posting HTML and the `Apply` / `How to apply` panel.

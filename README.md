@@ -1,12 +1,14 @@
 # Job Hunter Skills
 
-Two reusable AI-agent skills for job hunting, written to be dropped into any assistant
-that supports Markdown skills (Hermes Agent, Claude Code, Cursor, Codex, ...):
+Four reusable AI-agent skills for job hunting, written to be dropped into any assistant
+that supports Markdown skills (Hermes Agent, Claude Code, Cursor, Codex, Antigravity, ...):
 
 | Skill | Scope |
 |---|---|
-| `skills/global-job-hunter-pro` | Overseas roles with visa sponsorship + Embassy / Diplomatic Mission (LES) vacancies. 30+ markets, EURES + national PES portals, sponsor-register verification. |
-| `skills/local-job-hunter-pro` | Local market roles (default: Indonesia — editable), including remote-local, with a compensation floor. |
+| `skills/global-job-hunter-pro` | Overseas roles with visa sponsorship + Embassy / Diplomatic Mission (LES) vacancies. 30+ markets, EURES + national PES portals, sponsor-register verification, keyless sponsor-board scrapers. |
+| `skills/local-job-hunter-pro` | Local market roles (default: Indonesia — editable), including remote-local, with a compensation floor held in the facts file. |
+| `skills/job-tracker-sync` | The tracker layer both hunters write into: sheet layout, ID rules, dedupe, match scoring, status sync from Gmail, drift recovery. Includes runnable scripts. |
+| `skills/resume-ats-optimizer` | CV-vs-JD keyword/format audit with an honest score model and a forbidden-claims list. |
 
 They share one design rule: **the skill files contain process, never candidate data.**
 Every personal fact lives in `references/candidate-facts.md`, which you fill yourself.
@@ -19,12 +21,17 @@ and an explicit forbidden-claims list so the assistant cannot overstate your CV.
 
 ## Install
 
-1. Copy both skill folders into your agent's skill directory.
+1. Copy the skill folders into your agent's skill directory.
    - Hermes Agent: `~/.hermes/skills/career/` (or `AppData/Local/hermes/profiles/<profile>/skills/career/` on Windows).
+   - Antigravity: `~/.gemini/config/skills/` (global) or `<project>/.agents/skills/` (project scope).
    - Claude Code / other: wherever your agent reads Markdown skills from.
-2. Copy `candidate-facts.template.md` into **each** skill as `references/candidate-facts.md`.
+2. Copy `candidate-facts.template.md` into **each hunter skill** as `references/candidate-facts.md`.
 3. Fill it in. Every `TODO` must go. This is the only file with your personal data.
-4. Run: *"Find me project accountant roles in the UK that offer visa sponsorship."*
+4. Point the tracker skill at your own sheet ID, tab gids and token path (placeholders:
+   `<SPREADSHEET_ID>`, `<LOCAL_GID>`, `<CPNS_GID>`, `<YOUR_TOKEN_DIR>`).
+5. Run: *"Find me project accountant roles in the UK that offer visa sponsorship."*
+
+Both hunters refuse to search while the facts file is still a template — that is intentional.
 
 The skills will refuse to search while the facts file is still a template — that is intentional.
 

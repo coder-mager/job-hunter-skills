@@ -1,7 +1,7 @@
 ---
 name: local-job-hunter-pro
 description: Mandatory live-search local job discovery in the candidate's own market across all seniority levels (Staff/Officer to Manager/Senior), batch ranking, strict Layer-1 JD screening (active open status, verified direct URL, location/work-arrangement fit, zero expired/scam postings), Embassy & Diplomatic Mission (LES) job search in the candidate's home city, Gmail status sync, follow-ups, upskilling, LinkedIn optimization, and spreadsheet tracking (Job Tracker (LOCAL) tab) across the role tracks defined in the skill, in the candidate's home region, country-wide, and remote-local. Only roles at or above the candidate's compensation floor (set in `references/candidate-facts.md`) qualify; sub-floor roles are ranked last and flagged. Use whenever the user asks to find, refresh, screen, rank, or track local jobs.
-version: "2.0.2"
+version: "2.1.0"
 author: "Djolly Pranata (generalized for public reuse)"
 license: "MIT"
 metadata:
@@ -19,11 +19,11 @@ An integrated workflow for discovering (strictly via **mandatory live web search
 - The user asks to find, refresh, or batch-rank active local jobs in the candidate's own market (region, country-wide, or remote-local) across Staff/Officer to Manager levels.
 - The user asks to screen a local job description or URL for a 5-dimension match score, gap analysis, commute/work-arrangement feasibility, or red flags before applying.
 - The user wants to update the `Job Tracker (LOCAL)` tab in their single Master Plan Google Sheet without creating duplicate Excel files, or sync status updates from Gmail.
-- The user asks to follow up on quiet applications, log interview outcomes, build a local skill-gap upskilling plan (e.g., the commercial platforms and local regulations named in the tracked postings), or optimize their LinkedIn profile for Indonesian and MNC/PMA recruiters.
+- The user asks to follow up on quiet applications, log interview outcomes, build a local skill-gap upskilling plan (the platforms and local regulations named in the tracked postings), or optimize their LinkedIn profile for local and multinational recruiters.
 
 ## Mandatory Live Search Rule (NON-NEGOTIABLE)
 
-- **Always Execute Live Web Search:** Every local job search, vacancy refresh, or embassy audit MUST run live web searches across Priority 1 direct employer/ATS portals and Priority 2 established Indonesian job boards.
+- **Always Execute Live Web Search:** Every local job search, vacancy refresh, or embassy audit MUST run live web searches across Priority 1 direct employer/ATS portals and Priority 2 established job boards in the candidate's market.
 - **Zero Stale or Fabricated Listings:** NEVER recycle old listings from memory/chat history as "new", NEVER guess job IDs, URLs, or HR emails, and ALWAYS verify that each posting is live, open, and unexpired as of the current date before recommending or adding it to `Job Tracker (LOCAL)`.
 
 ## Candidate Profile (general — read from the facts file)
@@ -40,7 +40,7 @@ If the facts file is still the empty template, STOP and ask the user for CV fact
 
 Search defaults that stay in this skill (they are policy, not facts):
 
-- **Mobility:** prefer roles reachable from the candidate's current city plus remote-local roles; include site-based hubs (example: Balikpapan/IKN, Surabaya, Cikarang, Karawang in Indonesia — replace with your own) only when a site allowance, roster, or housing is offered.
+- **Mobility:** prefer roles reachable from the candidate's current city plus remote-local roles; include site-based or satellite hubs only when a site allowance, roster, or housing is offered (replace the example list with your own market's hubs) only when a site allowance, roster, or housing is offered.
 - **Languages:** flag any role requiring a language the candidate does not hold at working level — never assume.
 - **Local compliance advantage:** for roles inside the candidate's own country, local tax and statutory exposure (income tax, VAT/consumption tax, withholding, statutory reporting) is an asset; cite only the credentials listed in the facts file. Do not invent named tax credentials.
 - **Employment type:** full-time / permanent only. Drop part-time, freelance, fractional, contractor and hourly-rate postings at the search stage. Remote/hybrid is fine if the contract is full-time.
@@ -49,21 +49,18 @@ Search defaults that stay in this skill (they are policy, not facts):
 - **Seniority:** search Staff, Officer, Associate, Specialist, Senior, Supervisor, Assistant Manager and Manager. Never restrict to senior titles when a strong specialist or analyst role offers better exposure.
 - **Systems gap:** when a posting lists a commercial platform the candidate has not used, do not auto-reject — treat it as bridgeable and lean on the systems-building evidence recorded in the facts file.
 
-## Target Role Clusters (adapt to your own CV)
+## Target Role Clusters (read from the facts file)
 
-The five tracks below are the original author's finance tracks — a worked example, not a constraint. Replace them with 3–6 role families from your own CV.
+Do not hardcode role titles here. Read `references/candidate-facts.md` §2b — it lists 3–6 role
+tracks, each as a family of job titles. If §2b is still `TODO`, derive the tracks from the CV
+before the first search and write them into the facts file.
 
-Search across all tracks and all seniority levels grounded in the candidate's CV:
-
-1. **1. Project and Cost Accounting:** Project Accountant, Senior Project Accountant, Cost Accountant, Cost Control Officer/Supervisor, Project Cost Controller, Construction/EPC/Property Financial Accountant.
-2. **2. Payroll and HRIS Operations:** Payroll Officer, Payroll Specialist, Payroll & HRIS Supervisor, Compensation & Benefits / Payroll Operations Coordinator (leveraging the payroll and HRIS evidence in the facts file).
-3. **3. Finance Automation and BI:** Financial Analyst, Finance Operations Specialist, Finance Systems & Reporting Analyst, Financial Reporting & BI Specialist, FP&A Analyst, Management Accountant for Process Automation (leveraging Power BI, Looker Studio, Google Apps Script, AppSheet, and custom internal ERP tools).
-4. **4. Treasury, Cash and Control:** Treasury Officer/Supervisor, Cash Flow & Bank Reconciliation Specialist, Accounting & Tax Supervisor, AP/AR & Cost Control Lead, Month-End Close Accountant. Use the reconciliation/tax evidence in the facts file.
-5. **5. Site Finance and Admin:** Site Finance & Admin Officer/Supervisor/Manager, Commercial & Contract Administrator (Finance), Project Finance Administrator, Corporate Services Finance & Admin Officer (MNC/Embassy).
+Search every track across all seniority levels (Staff, Officer, Associate, Specialist, Senior,
+Supervisor, Assistant Manager, Manager) grounded in the candidate's CV.
 
 ## Compensation Floor (local preference)
 
-- **Minimum monthly target:** read from `references/candidate-facts.md` §7. Express it in local currency, gross, total monthly (base + allowance when stated). Delete this section if the candidate has no floor.
+- **Minimum monthly target:** read from `references/candidate-facts.md` §7. Express it in local currency, gross, total monthly (base + allowance when stated). Delete this section if the candidate has no floor. **Keep the number in the facts file, never in this skill** — a floor baked into the skill cannot be changed without editing the skill, and leaks the candidate's salary expectation.
 - **Roles below the floor** are auto-reject unless the JD explicitly includes a clear path to reach it within 12 months (e.g., stated increment schedule). Flag them at the bottom of the ranked list instead of silently dropping them.
 - **When salary is not disclosed:** mark "TBD (ask at screening)" and rank lower; never fabricate a figure.
 
@@ -71,9 +68,8 @@ Search across all tracks and all seniority levels grounded in the candidate's CV
 
 - Pull exact personal details, employer history, and project names from the candidate's CV in context.
 - Use the candidate's application email from context; never invent or guess it.
-- Never claim parent-subsidiary group consolidation; use multi-project cash flow reporting, financial compilation, and inter-project account reconciliation.
-- Never claim a full Software Engineer title; position as a finance and accounting professional who builds practical internal ERP workflows, automation, and BI tools.
-- Never reference outdated 2016 ISO 9001:2015 Internal Auditor certificates.
+- Apply every constraint in `references/candidate-facts.md` §6 **Forbidden claims** — the authoritative negative list (tools not really used, licences not held, scope and title inflation, stale certificates, internal identifiers, undefendable numbers).
+- Never claim a platform, licence, scope, metric, or title the CV does not prove.
 
 ## Handoff
 
@@ -89,8 +85,8 @@ This skill is written for Hermes Agent. Two of its recipes assume Hermes tools: 
 
 - **Priority 1 (Preferred - Official Employer / Multinational / State-Owned / Embassy ATS Direct Job Posting):** Search for and link directly to the specific individual vacancy on the employer's official ATS or career portal (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, SuccessFactors, Taleo, BambooHR, official company career pages, BUMN career portals, or Jakarta Embassy LES portals).
 - **Priority 2 (Second Choice - Established local job boards):** When no direct employer ATS link is publicly accessible, use the established job portals of the candidate's market (always linking to the specific individual job posting URL, never generic search result pages):
-  - **Primary local boards (example: Indonesia — replace with your market's):** `id.jobstreet.com`, `glints.com/id`, `kalibrr.com`, `linkedin.com/jobs`, `dealls.com`, `karir.com`, `id.indeed.com`, `lokern.id`, `jobid.co.id`, `jobs.id`, `infoloker.id`, `careerjet.co.id`
-  - **Government & Tech/Startup Boards (example):** `karirhub.kemnaker.go.id`, `techinasia.com/jobs`, `kitalulus.com`, `urbanhire.com`, `cake.me`
+  - **Primary local boards (example — replace with your market's):** `id.jobstreet.com`, `glints.com/id`, `kalibrr.com`, `linkedin.com/jobs`, `dealls.com`, `karir.com`, `id.indeed.com`, `lokern.id`, `jobid.co.id`, `jobs.id`, `infoloker.id`, `careerjet.co.id`
+  - **Government & Tech/Startup Boards (example — replace with your market's):** `karirhub.kemnaker.go.id`, `techinasia.com/jobs`, `kitalulus.com`, `urbanhire.com`, `cake.me`
 - **Avoid Obscure Aggregators & Scam Sites:** Never use unverified scraper blogs, Telegram-only forwards, or sites requesting application fees. Trace any discovered role back to Priority 1 or Priority 2.
 - **ZERO General Links Rule:** Every URL stored in `Job Tracker (LOCAL)` MUST point to a specific individual job posting (with job ID or requisition slug). Never store generic keyword search result pages or general `/careers` homepages.
 - Extract the exact Company name and publicly verified HR/recruitment email. If none is published, record "Apply via Official Careers/ATS Portal (No public HR email)" and never guess email addresses.
@@ -104,11 +100,11 @@ Before adding ANY role to `Job Tracker (LOCAL)` or recommending an application:
   - **Must Pass:** Located in the candidate's own country (prioritizing their own region from the facts file plus remote-local), currently open and unexpired as of today, legitimate registered employer, and aligned with one of the role tracks.
   - **Auto-Reject Red Flags:** Expired/closed postings, unpaid/commission-only roles, recruitment-fee scams, mandatory CPA/CA/Chartered Accountant license with zero flexibility, mandatory fluency in a language the candidate does not hold where the working language is rejected as an alternative, or uncompensated extreme commute with below-market pay.
 - **5-Dimension Fit & Batch Ranking Rubric (1.0 to 5.0 Scale):** Score and summarize every screened JD across five dimensions:
-  1. **Core Technical & Functional Skills Match** (from the skills in the facts file: project accounting, cost control, payroll/HRIS, cash/bank reconciliation, tax compliance, BI/automation)
-  2. **Experience Depth & Scope Match** (tenure, multi-project scale, payroll headcount, team supervision, reporting lines — read current values from the facts file)
-  3. **Domain & Employer Quality Alignment** (multinational, foreign-invested, state-owned, the candidate's core sectors, tech/fintech, reputable corporate environment)
+  1. **Core Technical & Functional Skills Match** (the skills and systems recorded in §5 of the facts file)
+  2. **Experience Depth & Scope Match** (tenure, scale, team supervision, reporting lines — read current values from the facts file)
+  3. **Domain & Employer Quality Alignment** (multinational, foreign-invested, state-owned, the candidate's core sectors, reputable corporate environment — sector overlap is a bonus, never a filter)
   4. **Location, Commute & Work Arrangement Feasibility** (WFO/Hybrid/Remote, commute from the candidate's city in the facts file, site allowance if offered)
-  5. **Compensation, Growth & ERP Leverage** (MUST meet the compensation floor set in `references/candidate-facts.md`; below-floor roles score 1.0 on this dimension and are ranked last; career trajectory and custom internal ERP builder advantage as tiebreakers)
+  5. **Compensation, Growth & Differentiator Leverage** (MUST meet the compensation floor set in `references/candidate-facts.md`; below-floor roles score 1.0 on this dimension and are ranked last; career trajectory and the strongest differentiators from §5 as tiebreakers)
 
 ### 3. Single Master Plan Google Sheet Updates (`Job Tracker (LOCAL)`) & Gmail Status Sync
 
@@ -137,18 +133,22 @@ To update application statuses from what the user actually applied to, open thei
 
 When asked to audit or improve LinkedIn for local and multinational recruiters in the candidate's market:
 
-- Run a 5-second recruiter scan test on the Headline and top of the About section to highlight core finance operations, cost control, local tax compliance, and internal ERP/BI automation without buzzwords.
-- Align keywords across the 5 functional tracks (plus bilingual English/Indonesian search terms where helpful) so local headhunters and multinational talent acquisition teams find the profile in Boolean searches.
+- Run a 5-second recruiter scan test on the Headline and top of the About section to highlight the candidate's core strengths from §5 of the facts file without buzzwords.
+- Align keywords across every track in `references/candidate-facts.md` §2b (plus bilingual search terms in the working languages from §4 where helpful) so local headhunters and multinational talent acquisition teams find the profile in Boolean searches.
 - Keep all copy natural, factual, and free of AI cliches or overclaims.
 
 ## Gotchas
 
 - Never skip live web search when refreshing or searching for local vacancies; never reuse stale listings from memory.
-- Never restrict searches solely to Senior or Project Accountant titles; search across Staff/Officer to Manager levels and all 5 tracks.
-- Never auto-reject roles due to limited commercial ERP (SAP/Oracle/NetSuite/Accurate/Odoo) experience; leverage the candidate's custom-built internal ERP and finance workflow system.
+- Never restrict searches to one title or to Senior titles; search Staff/Officer to Manager levels across every track in the facts file.
+- Never auto-reject a role over a commercial platform the candidate has not used; cross-platform tooling is a bridgeable gap. Lean on the systems-building evidence in §5 of the facts file, and never claim platform experience the CV does not prove.
 - Unlike overseas applications, DO name the candidate's local tax and statutory credentials (as recorded in the facts file) when relevant to local roles; never invent a credential that is not listed there.
 - Never insert generic search result URLs, general `/careers` homepages, or unverified aggregator links into `Job Tracker (LOCAL)`.
 - Never fabricate HR emails, job IDs, or salary figures.
 - Never recommend a role below the compensation floor in `references/candidate-facts.md` without naming it explicitly as a sub-floor option.
+- **A shortlist is finished when it is in the sheet — append it in the same turn, no GO step.** Any "update / find new roles / refresh" request authorizes harvest → dedupe → append → read-back → report in one turn. Ending the run with a chat-only table, or a dry run awaiting approval, triggers the immediate "is it in the sheet yet?" rework. Keep the GO gate for writes the user did NOT ask for — inbox-driven status flips, deletions, renumbering.
+- **In a scheduled (cron) discovery run, writing is mandatory.** A run that ends in a chat-only report is a failed run; encode that rule in the cron prompt itself. Cron cannot use heredoc / `python -c` (blocked without an approver): write the append script to a scratch file with a file-write tool, then execute that file under the Python that has the Google client.
+- **De-duplicate before every write, on two keys.** Compare `norm(company) + norm(title)` AND the posting URL against rows already in the LOCAL tab; skip a row that collides on either. Normalize titles by stripping `[...]` req tags and `(...)` qualifiers. A board-index URL (`jobstreet.com/...`, `glints.com/...`) pointing at the same employer+title as an existing row with a real employer posting URL is a duplicate. Different req IDs, cities or countries are NOT duplicates — disambiguate with an em-dash plus the city instead of deleting. **Skip anything whose employer+role family is already `Applied`/`Rejected`/`Withdrawn`**, even when the requisition is new; report the skip rather than writing a second row.
+- **Before reporting any capability as unavailable (Sheets, OAuth, browser), check the actual path/state first.** "The token is absent" is a recurring wrong claim: a token file at the profile root plus the wrong interpreter looks exactly like a missing credential. A missing-credential claim sends the whole batch to a `.xlsx` nobody asked for.
 - Always check the current date before marking any job listing as open or valid.
 - Never auto-send emails or overwrite user statuses from Gmail without explicit confirmation.

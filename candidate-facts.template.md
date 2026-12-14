@@ -39,6 +39,51 @@ Keep this file out of version control. It contains personal data — commit only
 
 Rule: never mix the two numbers in one sentence unless both are stated.
 
+## 2b. Target role tracks (the search vocabulary)
+
+Keep the CV's own job titles and the titles an employer would post for the same work — that gap is
+where good roles hide. Write 3–6 tracks; each line = `Track name: title A, title B, title C`.
+
+TODO: replace the examples below with your own tracks. Delete what does not apply.
+
+- Track 1 (core): TODO
+- Track 2 (adjacent): TODO
+- Track 3 (systems / specialisation): TODO
+- Track 4 (seniority-shifted): TODO
+
+Examples, one per profession — note how each track is a *family* of titles, not one keyword:
+
+- **Accounting / finance:** `Project & cost accounting: Project Accountant, Cost Accountant,
+  Cost Control Officer, Project Cost Controller` / `Payroll & HRIS: Payroll Officer, Payroll
+  Specialist, HRIS Analyst` / `Finance systems & BI: Finance Systems Analyst, Reporting & BI
+  Specialist, Finance Operations Analyst` / `Treasury & control: Treasury Analyst, AP/AR
+  Specialist, Bank Reconciliation Officer`.
+- **Software engineering:** `Backend: Backend Engineer, API Engineer, Platform Engineer` /
+  `Data: Data Engineer, Analytics Engineer, ETL Developer` / `Infrastructure: DevOps Engineer,
+  SRE, Cloud Engineer` / `Product-facing: Full-Stack Engineer, Integration Engineer`.
+- **Nursing / healthcare:** `Ward: Registered Nurse, Staff Nurse, Ward Nurse` / `Specialist:
+  ICU Nurse, Theatre Nurse, Emergency Nurse` / `Community: Community Nurse, District Nurse,
+  Home-care Nurse` / `Coordination: Clinical Nurse Coordinator, Nurse Supervisor, Care Manager`.
+- **Marketing:** `Growth: Growth Marketer, Performance Marketing Specialist, Paid Media Manager` /
+  `Content: Content Strategist, Copywriter, Brand Content Manager` / `Lifecycle: CRM Manager,
+  Email Marketing Specialist, Retention Manager` / `Analytics: Marketing Analyst, Marketing Ops,
+  Attribution Analyst`.
+- **HR / people:** `Operations: HR Operations Specialist, People Ops Coordinator, HR
+  Administrator` / `Talent: Talent Acquisition Partner, Recruiter, Sourcing Specialist` /
+  `Reward: Compensation & Benefits Analyst, Payroll & Reward Specialist` / `Systems: HRIS
+  Analyst, People Data Analyst`.
+- **Logistics / supply chain:** `Planning: Demand Planner, Supply Planner, S&OP Analyst` /
+  `Operations: Warehouse Supervisor, Logistics Coordinator, Transport Manager` / `Procurement:
+  Buyer, Category Manager, Sourcing Specialist` / `Analytics: Supply Chain Analyst, Inventory
+  Analyst`.
+- **Teaching / education:** `Classroom: Subject Teacher, Class Teacher, Homeroom Teacher` /
+  `Support: Learning Support Teacher, SEN Teacher, EAL Teacher` / `Leadership: Head of
+  Department, Curriculum Coordinator, Academic Coordinator` / `Programmes: Programme
+  Coordinator, Education Officer, Training Specialist`.
+
+Why this matters: a search for one title returns a fraction of the market. Searching the whole
+family, across the seniority spread, is what makes a batch worth ranking.
+
 ## 3. Work history (grounding facts)
 
 Repeat one block per employer, newest first. Only facts verifiable from the CV belong here.
@@ -73,15 +118,29 @@ Mark clearly: `practical training` ≠ `vendor certification`. Never upgrade the
 
 ## 6. Forbidden claims
 
-List anything the CV does NOT support, so the agent never overstates. Seed list — edit to match:
+The single most important section. Write down everything the CV does **not** support, in the
+negative, so the agent cannot inflate it later. Derive each line from your actual CV — do not copy
+the list below blindly.
 
-- No production experience with platforms the candidate has only trained on (name them).
-- No claims of commercial ERP vendors not present in the CV (e.g. SAP, Oracle, NetSuite, Dynamics).
-- No professional licence claimed unless held (CPA/CA/ACCA/etc.).
-- No parent-subsidiary group consolidation — use multi-project / multi-entity reporting instead.
-- No job title inflation (e.g. never "Software Engineer" when the work is finance tooling).
-- No outdated certificates presented as current.
-- No project codes, phases or internal lot numbers for external audiences.
+TODO: fill with your own. Categories to think through, with one example each:
+
+- **Tools you trained on but never used in production.** e.g. `Holds <vendor> certification but
+  has never run it on an employer's books — never present it as a work platform.`
+- **Vendors/platforms absent from the CV.** e.g. `No SAP / Oracle / NetSuite / Dynamics
+  experience.` (swap for your field's equivalents: Adobe Suite, Salesforce, Epic/Cerner, CAD
+  packages, Kubernetes at scale, ...)
+- **Licences and protected titles not held.** e.g. never `CPA`, `Registered Nurse`, `Chartered
+  Engineer`, `Attorney` unless the CV proves it.
+- **Scope inflation.** e.g. `Never claim group/consolidated responsibility — say multi-entity or
+  multi-project reporting instead.`
+- **Title inflation.** e.g. never call yourself `Software Engineer` when the work is tooling built
+  inside another role; never `Manager` when no direct reports.
+- **Stale credentials.** e.g. certificates older than ~5 years are not presented as current.
+- **Internal identifiers.** No internal project codes, phase names, client codenames or lot
+  numbers for external audiences.
+- **Numbers you cannot defend.** No percentages, headcounts or savings the CV does not state.
+
+Rule of thumb: if you cannot point to the line in the CV that proves it, it goes in this list.
 
 ## 7. Job-search preferences
 

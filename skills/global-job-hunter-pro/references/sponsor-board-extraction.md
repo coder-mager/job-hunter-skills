@@ -24,7 +24,7 @@ curl -s -A "Mozilla/5.0" \
 
 - **A UA header is mandatory.** Without `-A "Mozilla/5.0"` the endpoint returns an empty body / non-JSON and `json.load` dies on `char 1`.
 - `_fields=id,date,link,title` keeps responses tiny; add `content` only for the entries you actually shortlist (`?slug=<slug>&_fields=content`), because full bodies blow the response up.
-- Run the same query once per track keyword (`accountant`, `finance`, `payroll`, `cost`, `project`), merge by `id` — an id appearing in two result sets is one posting.
+- Run the same query once per track keyword (one short keyword per role track from §2b of the facts file), merge by `id` — an id appearing in two result sets is one posting.
 - `date` is a good freshness signal (ISO, `T00:55:33` style): anything older than ~30 days is usually stale farm/vineyard filler.
 - Detail content carries the pay band (`starting from $79,500 per annum plus superannuation`), the visa line (`Employer-sponsored visa opportunities are available…`), and the requirement block — read `content` before scoring.
 
@@ -44,7 +44,7 @@ Detail pages on lmia.ca DO fetch fine with a normal UA (`web_extract` also worke
 - Harvest slugs the same way: `grep -oE '/jobs/[a-z0-9-]+-[0-9]{6,}' page.html | sort -u`.
 - A closed posting replaces the advert with `Closed` + `This role is no longer accepting applications.` — check that string before trusting any scraped title; a closed page still renders, so "page fetches" is not "role open".
 - Each open detail page states licensing evidence directly: `Skilled Worker visa sponsor`, `Sponsored N workers in <year> (Home Office data)`, `Licensed sponsor since <year>`. That block is the Layer-2 proof to quote; `Sponsorship offered` / `Sponsorable from abroad` / `Borderline for a visa` are the three sponsorship tiers on the card.
-- Search results mix unrelated sectors when the query is loose; filter harvested slugs by regex on `accountant|finance|cost|payroll|bookkeep` rather than trusting the query.
+- Search results mix unrelated sectors when the query is loose; filter harvested slugs by a regex built from your own track keywords (§2b of the facts file) rather than trusting the query.
 
 ## 3. Parse the saved HTML by text-token sequence, not regex on the whole doc
 

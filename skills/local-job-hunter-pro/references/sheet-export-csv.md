@@ -22,7 +22,7 @@ You usually need a tab's `gid` to export it, but only the URL's current tab gid 
 3. Read `location.href` after the click — the new `gid=<N>` in the URL is that tab's gid.
 4. Export with that gid.
 
-Pitfall: guessing gids (0,1,2,...) does NOT reliably map to tabs — a sheet's numeric gids are arbitrary (e.g. `1074535110`), and small integers may point at other tabs or return an HTML login/`<!DOCTYPE html>` page (a failed export looks like an HTML page, not an empty CSV). Always click-to-reveal instead of guessing.
+Pitfall: guessing gids (0,1,2,...) does NOT reliably map to tabs — a sheet's numeric gids are arbitrary (e.g. `<GID>`), and small integers may point at other tabs or return an HTML login/`<!DOCTYPE html>` page (a failed export looks like an HTML page, not an empty CSV). Always click-to-reveal instead of guessing.
 
 ## Caveats
 - Only works if the sheet is **anyone with link can view** (not restricted)

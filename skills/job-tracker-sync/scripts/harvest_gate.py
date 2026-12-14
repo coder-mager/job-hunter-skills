@@ -1,0 +1,214 @@
+"""harvest_gate.py — mandatory pre-row gate for discovery sweeps.
+
+Usage:
+  python harvest_gate.py rows.jsonl --out gated.jsonl
+  # rows.jsonl: one JSON object per line; needs at least {"url": ..., "source": ...}
+  # optional: company, title, id
+
+Prints one verdict per row and writes gated.jsonl with the evidence needed to fill
+cols R/S/U/V honestly. NO row may be appended to the tracker without a PASS or a
+CAUTION from this script — see references/discovery-gate.md.
+"""
+import json, re, sys, urllib.request, datetime, concurrent.futures as cf
+
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+# A posted deadline is only a deadline when it is written as one. Never regex a
+# "posted on" date into a deadline.
+MONTHS = {m: i for i, m in enumerate(
+    "jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+
+REGIONS = ("British Columbia|Ontario|Alberta|Quebec|Québec|Manitoba|Saskatchewan|"
+           "Nova Scotia|New Brunswick|Newfoundland|Prince Edward Island|"
+           "Yukon|Nunavut|Northwest Territories")
+
+# Requirement words that make a language name a real demand, and softeners that
+# cancel it. sponsorhire prints a "For applicants from: Germany · France" nav bar
+# on every page — a bare language name is site chrome, not a requirement.
+REQ_WORDS = r"(required|require|must|fluent|fluency|native|proficient|proficiency|business[- ]level|spoken|written|speak)"
+SOFT_WORDS = r"(nice to have|advantage|advantageous|desirable|preferred|a plus|bonus|optional)"
+LANGS = r"(french|german|dutch|spanish|mandarin|cantonese|portuguese|italian|polish|romanian|arabic|welsh|korean|japanese)"
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    return urllib.request.urlopen(req, timeout=40).read().decode("utf-8", "replace")
+
+
+def to_text(html):
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html, flags=re.S)
+    t = re.sub(r"<[^>]+>", "\n", t)
+    t = t.replace("&amp;", "&").replace("&#039;", "'").replace("&quot;", '"')
+    return re.sub(r"\n\s*\n+", "\n", t)
+
+
+def parse_deadline(txt):
+    for pat in (r"Applications?\s+ends?\s*([0-9]{1,2} [A-Za-z]{3} [0-9]{4})",
+                r"Closing date[:\s]*([0-9]{1,2} [A-Za-z]{3} [0-9]{4})",
+                r"Close[sd]? on[:\s]*([0-9]{1,2} [A-Za-z]{3} [0-9]{4})",
+                r"Apply by[:\s]*([0-9]{1,2} [A-Za-z]{3} [0-9]{4})"):
+        m = re.search(pat, txt, re.I)
+        if m:
+            try:
+                return datetime.datetime.strptime(m.group(1), "%d %b %Y").date().isoformat()
+            except ValueError:
+                pass
+    return None
+
+
+def language_gate(txt, source):
+    """Returns (blocker_lang or None, evidence_text)."""
+    if source in ("lmia.ca", "jobbank.gc.ca"):
+        # These boards print a structured Languages block: it IS the requirement.
+        m = re.search(r"Languages?\s*\n+\s*([A-Za-z ,/&or]+)", txt)
+        langs = re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
+        if langs:
+            named = [l for l in LANGS_RE.findall(langs.lower())]
+            if named and "english" not in langs.lower():
+                return langs, f"Languages block: {langs}"
+            return None, f"Languages block: {langs}"
+        return None, "no Languages block found"
+    # Free-text boards: require a requirement word within a window, and no softener.
+    for m in LANGS_RE.finditer(txt.lower()):
+        w = txt.lower()[max(0, m.start() - 220): m.end() + 220]
+        if re.search(REQ_WORDS, w) and not re.search(SOFT_WORDS, w):
+            return txt[m.start(): m.start() + 120].strip().replace("\n", " "), \
+                   f"language requirement in body: {txt[m.start()-60:m.start()+120].strip()}"
+    return None, "no language requirement stated"
+
+
+LANGS_RE = re.compile(LANGS)
+
+
+def score_pct(v):
+    """Col N has three coexisting formats. Normalise to 0-100 or None.
+
+    '5' / '-2'          -> 5-point scale  -> n*20
+    '84' / '68'         -> already percent
+    'High (88% - 4.4/5.0)' -> 88
+    """
+    s = str(v).strip()
+    if not s:
+        return None
+    # Percent FIRST: 'Very High (95% - 4.8/5.0)' must read 95, not 4.8*20 = 96.
+    m = re.search(r"(\d+(?:\.\d+)?)\s*%", s)
+    if m:
+        return float(m.group(1))
+    m = re.search(r"(\d+(?:\.\d+)?)\s*/\s*5", s)
+    if m:
+        return float(m.group(1)) * 20
+    if re.fullmatch(r"-?\d+(?:\.\d+)?", s):
+        n = float(s)
+        return n * 20 if -3 <= n <= 5 else n
+    return None
+
+
+MIN_SCORE_PCT = 80.0
+
+
+def passes_score(raw):
+    """User rule: only >= 4/5 (80%) goes into the tracker. No score is not a pass."""
+    p = score_pct(raw)
+    return p is not None and p >= MIN_SCORE_PCT
+
+
+def lmia_status(txt):
+    low = txt.lower()
+    if "has applied for a labour market impact assessment" in low or "pending lmia" in low:
+        return "Pending LMIA — NOT yet approved"
+    if "positive labour market impact assessment" in low or "approved lmia" in low:
+        return "LMIA approved (per page) — verify on Job Bank"
+    if "no lmia" in low:
+        return "No LMIA mentioned — employer would need an approved LMIA"
+    return None
+
+
+def who_can_apply(txt):
+    m = re.search(r"Who can apply for this job\?(.{0,400})", txt, re.S)
+    if not m:
+        return None, ""
+    body = re.sub(r"\s+", " ", m.group(1))
+    if "without a valid Canadian work permit" in body:
+        return "open", body[:220]
+    if "do not apply if you are not authorized" in body.lower():
+        return "blocked", body[:220]
+    return "unknown", body[:220]
+
+
+def gate(row):
+    src = row.get("source", "")
+    url = row.get("url", "")
+    rec = dict(row)
+    rec["checked"] = datetime.date.today().isoformat()
+    try:
+        txt = to_text(fetch(url))
+    except Exception as e:
+        s = str(e)
+        if "410" in s:
+            rec["verdict"] = "DEAD"
+            rec["reason"] = "HTTP 410 Gone — posting withdrawn; search for a repost before marking Expired"
+        elif "404" in s:
+            rec["verdict"] = "DEAD"
+            rec["reason"] = "HTTP 404 — no live copy"
+        else:
+            rec["verdict"] = "UNVERIFIED"
+            rec["reason"] = s[:120]
+        return rec
+
+    rec["lang_blocker"], rec["lang_evidence"] = language_gate(txt, src)
+    rec["deadline"] = parse_deadline(txt)
+    low = txt.lower()
+    rec["onsite"] = "on site" in low or "on-site" in low or "onsite" in low
+    rec["remote"] = "remote" in low and not rec["onsite"]
+    rec["visa_field"] = lmia_status(txt)
+    can, rec["who_text"] = who_can_apply(txt)
+
+    city = re.search(r"Location\s*\n?\s*([A-Za-zÀ-ÿ' .\-]+),\s*([A-Za-zÀ-ÿ ]+)", txt)
+    rec["city"] = re.sub(r"\s+", " ", city.group(1)).strip() if city else ""
+    rec["region"] = re.sub(r"\s+", " ", city.group(2)).strip() if city else ""
+
+    reasons = []
+    if rec["lang_blocker"]:
+        reasons.append(f"required language not spoken: {rec['lang_blocker']}")
+    if rec["deadline"] and rec["deadline"] < rec["checked"]:
+        reasons.append(f"deadline {rec['deadline']} already passed")
+    if can == "blocked":
+        reasons.append("ad bars candidates without work authorisation")
+
+    if reasons:
+        rec["verdict"] = "BLOCKER"
+        rec["reason"] = "; ".join(reasons)
+    else:
+        warn = []
+        if rec["deadline"]:
+            d = (datetime.date.fromisoformat(rec["deadline"]) -
+                 datetime.date.fromisoformat(rec["checked"])).days
+            if d <= 3:
+                warn.append(f"closes in {d}d")
+        if rec["onsite"]:
+            warn.append("on-site in-country")
+        # Only the structured CA boards print a "Location City, Region" line.
+        # UK/AU boards do not, so a missing city there is normal, not a warning.
+        if not rec["city"] and src in ("lmia.ca", "jobbank.gc.ca"):
+            warn.append("city not parsed")
+        rec["verdict"] = "CAUTION" if warn else "PASS"
+        rec["reason"] = "; ".join(warn)
+    return rec
+
+
+def main():
+    src, out = sys.argv[1], sys.argv[sys.argv.index("--out") + 1]
+    rows = [json.loads(l) for l in open(src, encoding="utf-8") if l.strip()]
+    with cf.ThreadPoolExecutor(max_workers=6) as ex:
+        res = list(ex.map(gate, rows))
+    with open(out, "w", encoding="utf-8") as f:
+        for r in res:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    from collections import Counter
+    print(Counter(r["verdict"] for r in res))
+    for r in res:
+        if r["verdict"] != "PASS":
+            print(f'  {r["verdict"]:10} {r.get("id","")} {r.get("company","")[:34]:36} {r["reason"]}')
+
+
+if __name__ == "__main__":
+    main()
