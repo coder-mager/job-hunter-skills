@@ -66,4 +66,4 @@ Re-read `A4:E400`, print a `collections.Counter` of column E, and diff the count
 
 ## Windows / API notes
 
-Run snippets under the Hermes venv interpreter or the `execute_code` kernel — the system `python3` lacks `googleapiclient`. Load `<HERMES_HOME>/profiles/personal/google_token.json` with `Credentials.from_authorized_user_file(path, scopes=[...])`; `gmail.modify` + `spreadsheets` cover this whole workflow. Do not print raw email bodies wholesale — print a truncated snippet per candidate and keep the full dump in a scratch JSON file.
+Run snippets under the Hermes venv interpreter or the `execute_code` kernel — the system `python3` lacks `googleapiclient`. Load your own `<YOUR_TOKEN_DIR>/google_token.json` with `Credentials.from_authorized_user_file(path, scopes=[...])`; `gmail.modify` + `spreadsheets` cover this whole workflow. Do not print raw email bodies wholesale — print a truncated snippet per candidate and keep the full dump in a scratch JSON file.

@@ -21,7 +21,7 @@ Rules:
 
 ## 2. Deadline — read only the ad's own closing field
 
-Parse `Applications ends <date>`, `Closing date`, `Apply by`, `Close on`. **Never** regex a `Published on <date>` into the deadline: JOB-700 (published 16 Jun 2026, ends 09 Oct 2026) would be logged as live for months.
+Parse `Applications ends <date>`, `Closing date`, `Apply by`, `Close on`. **Never** regex a `Published on <date>` into the deadline: an ad published 16 Jun 2026 and ending 09 Oct 2026 would be logged as live for months.
 
 Already-passed deadline = BLOCKER (`E=Expired`, evidence note). Closing within 3 days = CAUTION `closes in Nd`.
 
