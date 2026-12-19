@@ -37,3 +37,12 @@ Same fields through V, offsets shift: F = `CV / Cover Letter Ready?`, L = Role C
 LOCAL tabs share the workbook with `Embassy Career Database`, `CPNS & BUMN Indonesia`, `Dashboard`, `Embassy Jobs (Indonesia)`, `Visa & Strategy Guide` — leave those untouched.
 
 Col E takes the same vocabulary in both tabs, including `NOT PROVIDE WORKING VISA` and `Pending`. LOCAL has **no col W** — anything you would put in INTL's W (Apply Channel) must fold into V, or it is written outside the tab's table and silently dropped by the Dashboard formulas.
+
+## Canonical values
+
+Free-text columns drift (`UK` / `U.K.` / `GB`, `Full time` / `Full-Time`, `Company ATS` /
+`Native ATS`). All alias maps live in `scripts/canonical_values.py` — call
+`canon(field, value)` before writing a cell whose field is `country`, `work_type`, `source`,
+`channel`, `role_cluster` or `visa`; `emp_to_work_type(employmentType)` converts a schema.org
+employment type to the Work Type cell. Add a new alias there rather than normalising inline, and
+run `python scripts/canonical_values.py` afterwards (it asserts every mapping).

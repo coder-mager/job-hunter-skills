@@ -1,7 +1,7 @@
 ---
 name: job-tracker-sync
 description: Use when updating the INTL/LOCAL job tracker sheet.
-version: 1.9.0
+version: 1.10.0
 author: "Djolly Pranata (generalized for public reuse)"
 license: MIT
 metadata:
@@ -120,6 +120,30 @@ Col N has three coexisting formats and all must be normalised before comparison:
 
 Report the funnel every sweep: `fetched → scored → ≥80% → gate PASS → NEW appended`, plus the explicit drop counts. A silent drop reads as "search found nothing".
 
+## Multi-board sweeps: one entry point, one ledger
+
+Replace a chain of `sweepN_discover / fetch / gate` scripts with a single sweeper that keeps its own ledger. Shape worth copying:
+
+```
+$PY sweep.py                  # daily: every listing page in the registry + cached ATS
+$PY sweep.py --full           # weekly: whole occupation catalogue
+$PY sweep.py --ats | --no-ats | --only <board>,<board> | --limit-fetch N
+$PY sweep.py --selfcheck      # offline asserts, no network, no sheet
+$PY append.py out/sweep_new.json   # stage 4: write + read back
+```
+
+- **Ledger before fetch.** A SQLite file `out/sweep.db` with `seen(url PK, source, first_seen, verdict, score)`. A URL is fetched once ever; a second run the same day prints `0 unseen` and finishes in seconds. This is the single biggest lever — measured 1,582 fetches / 30 min for 14 rows before, ~343 fetches / 36 s after.
+- **Title prefilter on the slug, before the fetch.** Extract the title from the URL slug, prescore it, keep `pass` and `seniority` (body needed), and keep opaque numeric slugs. Measured on one board: 548 kept / 850 dropped of 1,398 links.
+- **Per-host throttle plus a small worker pool.** A single global worker count is what produces 429 storms: two boards at 12 workers got 99 × 429 from one host, while `GAP = {board_a: .25, board_b: .5, board_c: 1.5, board_d: 1.0}` + 10 workers ran clean.
+- **ATS JSON with a ~20 h cache.** The full ATS pass measured 86 s for ~2,700 postings / ~280 finance-titled. Cached rows must still pass the ledger, or they come back as `new` every run.
+- **`DEFAULT_OFF` for boards measured at zero yield.** Keep them reachable via `--only`; do not pay for them daily.
+
+**Report the funnel per source, not just the total.** `fetched → prescore pass → gate pass → ≥80% → NEW appended`, plus drop reasons per board. A board that yields 0 is a finding, not a bug: state it (`320 links → 0 gate passes: local-language ads, no sponsorship wording`) so a future sweep does not spend calls hoping for rows.
+
+**Per-board extraction quirks live in `references/discovery-sources.md`** — read it before writing a parser for any board. The recurring trap is trusting a generic regex: company/city/licence fields sit in board chrome (breadcrumbs, `<h1>` templates, plain-text label blocks), and a naive `Salary:`/`<h2>` regex returns the pay string as the company name or a subscription price as the salary. When a board supplies `Licensed sponsor:` / `Licensed since`, parse the extracted *text*, not the HTML.
+
+**No per-sweep markdown log.** Sweep results belong in the sheet and in the session report; a dated `sweep-<date>.md` is a duplicate that goes stale. Durable learnings go into this skill or `references/`.
+
 ## Mandatory gate: NO discovery row without `scripts/harvest_gate.py`
 
 Every harvested URL gets fetched and screened **before** it becomes a row. The script returns `PASS / CAUTION / BLOCKER / DEAD / UNVERIFIED` per posting plus `lang_blocker`, `deadline`, `city`, `region`, `onsite`, `visa_field`, `who_text` for cols M/R/S/U/V.
@@ -174,7 +198,21 @@ Rules:
 16. **A junk/title filter must survive a rebuild of the candidate set, and must not eat finance roles.** Rebuilding the merged candidate JSON from the raw harvest (rather than from the enriched file) drops the `OFFTrack` step, so previously-pruned junk returns — re-apply every filter stage in the rebuild script, or rebuild from the enriched output. `Controller` qualifiers are the tricky half: `Playout`, `Security`, `Material`, `Import Export`, `Hire`, `Workshop`, `Document`, `Data`, `Traffic` = not the user's field, but **`Project Controller`, `Cost Controller`, `BOM Cost Controller`, and `Accounting Technician` ARE finance roles** — pruning them removes real candidates and needs a restore pass with fresh IDs. When a prune run's drop list contains any project/cost controller, stop and check that list before executing the delete.
 
 17. **A batch that appends N rows must increment its own ID counter — a fresh read cannot see your pending writes.** Building `batchUpdate` data and re-reading `A:` per row inside the same loop hands every row the same `max+1` (two rows landed on the same `JOB-nnn`), and the collision only surfaces later as a duplicate ID or a row you must renumber by hand. Either `update` each row and stop the loop between them, or compute `base = max(...)` once and use `JOB-{base+1+i}` per row with an assertion that none of the planned IDs is already in the tab. Filter the ID column with `startswith("JOB-")` / `startswith("LOC-")` before `int(re.sub(r"\D","",x))` — the column carries blank and note rows, and a bare non-empty filter raises `ValueError: invalid literal for int() with base 10: ''` halfway through the batch.
-18. **LOCAL is 22 columns A–V: the note column is V, not W.** Copying the INTL 25-column row layout into LOCAL puts the note in W (past the end of the tab) and pads cells that belong to nothing. Build each tab's row from its own width (`25 if INTL else 22`) and truncate/pad to that width, and set tab-specific fields explicitly (e.g. LOCAL's F is `CV / Cover Letter`, not `Submitted`).
+18. **LOCAL is 22 columns A–V: the note column is V, not W.** Copying the INTL 25-column row layout into LOCAL puts the note in W (past the end of the tab) and pads cells that belong to nothing. Build each tab's row from its own width (`25 if INTL else 22`).
+19. **A status-only read-back cannot detect a wrong-row write — verify the row's identity too.** An off-by-N row lookup writes a perfectly valid `Not Applied` / note into the neighbour row above and the status check passes, so the bug ships silently and only surfaces when the user notices an `Applied` row that lost its history. Every post-write verification must read back `B:E` (company, title, status) and assert `norm(B)`+`norm(C)` equal the job you meant to write *before* comparing the status; abort with the row number in the message. Never derive the sheet row from a helper that is not explicitly told the tab's header row (`HEADER_ROW = {"INTL": 3, "LOCAL": 4}`): a reader that starts AT the header makes `index + 1` target the header or the row above for every tab whose header is not row 1.
+20. **A tab sitting at its grid capacity refuses the next row — grow the grid first, then write.** A `values().update` at `last_data_row + 1` dies with `HttpError 400 ... Range (...) exceeds grid limits. Max rows: N, max columns: M` once the sheet's `rowCount` equals the last populated row. Read `spreadsheets().get()` grid properties for the tab and, when `last_data_row + 1 > rowCount`, send `batchUpdate` with `appendDimension {dimension: ROWS, length: 1}` (frozen rows/columns survive) before the `values().update`. **Then number the ID yourself in a hand-rolled writer:** a `plan()`-style helper fills a blank col A with `max+1`, but a custom `values().update` writes the blank straight through and the row lands with no ID. A verify that prints only B–V reports success on a row with no ID, so assert `A == <next ID>` and `E == status` on the read-back; when A came out blank, patch it with a one-cell `values().update` and re-read A:V before reporting the row as written.
+21. **A block that has already landed above the header is repaired by deleting its rows, not by editing them.** Read the block back and assert its col A is exactly the IDs you meant to append (a wrong-range delete is unrecoverable), `deleteDimension` that range with the sheetId, re-read to confirm the header is back at its row, then re-append anchored at the header. The row-count/status distribution is only trustworthy after the header assert passes — a scan that builds `row_of` from a fixed `HEADER_ROW` fails as `header moved`, which is the intended tripwire, not a bug to work around.
+22. **Verify dates with `FORMATTED_VALUE`, not `UNFORMATTED_VALUE`.** G written as a Google serial (a bare `USER_ENTERED` int, or an ISO string) reads back as a float under `UNFORMATTED_VALUE`, so diffing that number against an intended ISO string reports a false `VERIFY FAILED` on a correct write. Read the touched ranges back with `valueRenderOption="FORMATTED_VALUE"` for the date columns, or convert serial → ISO against base `1899-12-30`, and keep `UNFORMATTED_VALUE` only for the numeric columns (N score, U deadline serials).
+23. **Set F once per row, or the evidence note is lost.** F carries the canonical word (`Submitted`) *and* the `[Gmail Sync …]` evidence. Writing them as two separate ranges in the same `batchUpdate` makes the second overwrite the first — the row ends up with the note only, or with `Submitted` only. Build the single combined value (`Submitted\n[Gmail Sync …] …`) in Python and write it once; after a note was already appended in an earlier run, read F first and concatenate with `\n` rather than re-sending the word.
+24. **Company names in the sheet drift, so exact-match dedupe misses.** `norm()` gives the same string for `"North London NHS Foundation Trust (NLFT)"` and `"North London Nhs Foundation Trust Nlft"` only when the parenthesised suffix is handled on both sides — a title-cased older pass drops it on one side only. Use `same_co(a, b)`: equal after `norm()`, or one a prefix of the other once both exceed 8 chars. Apply it on both sides of the key comparison, not only when grepping the tab by employer.
+25. **An application confirmation matching a row still `Not Applied`** → flip `E=Applied`, `G` = confirmation date, `H` = max(G+10, today), and say in the note that the row was `Not Applied` before. This is the normal shape when the user applies off-tracker: the confirmation is the only proof the application exists, so `Not Applied` is stale data, not a contradiction. Still requires the same employer+title tier match — a confirmation for a sibling req stays `Not Applied` and goes to the residue list.
+26. **Greenhouse/Ashby mails: the ack and the reject are two different bodies, so read both.** The acknowledgement carries the employer but often not the title (`Thank you for applying to <X>`); the rejection body carries the title but not always the employer. Pair `Thank you for applying to <X>` (ack) with the title inside the reject body to build the `(company, title)` key before matching — reading either mail alone yields a key that matches nothing and the row silently stays unflipped.
+
+Ready-made: `scripts/safe_append.py` implements this whole list — header-anchored `values().update` (never `append`), ID numbering that keeps the tab's own zero-padding, width check per tab (25 INTL / 22 LOCAL), collision + in-batch duplicate asserts, `appendDimension` when the tab is at its grid limit, and a read-back that compares the ID **and** the title cell. `--selfcheck` runs offline. Set `TRACKER_SHEET_ID` and `TRACKER_TOKEN` in the environment, then `safe_append.py rows.json --tab "Job Tracker (INTL)"` to plan and `--commit` to write.
+
+## Match tiers: score the pair before writing, stop at the first hit
+
+Score every candidate row as `1 = normalised employer equal AND normalised title equal`, `2 = employer equal AND one title contains the other`, `3 = anything looser → reject, do not write`. A confirmation mail's employer+title should be added to a row only at tier 1 or 2. Loose token-overlap across the whole tab is not a matcher: on a ~1,000-row tab it flagged 427 rows with 310 multi-hits, which is noise, not signal. Tier-3 near-misses go in the residue list for the user, never into `E`.
 
 ## Dedupe sweep (user-requested "hapus duplikat")
 
@@ -235,16 +273,16 @@ Classify on the **cleaned body**, not the subject and not the regex hit alone. S
 |---|---|---|
 | "unfortunately we are unable to contact each applicant individually" | reject | acknowledgement |
 | "keep your details on file" + "future opportunities" | reject | polish on a real ack |
-| Arsenal FC payroll ack | — | "hiring team will now review" = live |
-| Concept Recruitment ack | — | "will assess your suitability shortly" = live |
+| an ATS ack saying "the hiring team will now review" | — | live |
+| a recruiter ack saying "we will assess your suitability shortly" | — | live |
 | "we are unable to contact each applicant individually" | reject | volume disclaimer inside an ack |
-| Precisely Profit / Hart Australia via SEEK | — | these ARE rejects: SEEK "unlikely to progress further" is a real closure |
+| a board auto-mail saying "unlikely to progress further" | — | a real closure, so this one IS a reject |
 
 Rule: a rejection must explicitly close this application ("not successful", "not shortlisted", "decided not to proceed", "not been selected"). Mere regret-language about uncontactable applicants is not a rejection.
 
 ### One employer, several rows
 
-Downer, OneSchool, Optiver, CERN, Webuild each have multiple reqs. Match the email's **job title** to the row title before marking; an email for "Project Accountant Telco NZ" must not reject "Project Accountant Telco AU". When no row title matches the email title, say so and leave `Applied` alone — do not force the closest row.
+A single employer can hold several live requisitions at once — same title, different city, project or licence scope. Match the email's **job title** to the row title before marking; an email for "Project Accountant — Telco NZ" must not reject "Project Accountant — Telco AU". When no row title matches the email title, say so and leave `Applied` alone — do not force the closest row.
 
 ### What an inbox sync writes (three classes, one pass)
 
@@ -259,6 +297,46 @@ Downer, OneSchool, Optiver, CERN, Webuild each have multiple reqs. Match the ema
 Match emails to rows by employer token AND title, not by employer alone: a `search_files`-style substring probe over the whole row returns sibling reqs and produces confident wrong pairs. Report counts per class plus the post-write status distribution read back from `A4:E`.
 
 **Close the report with the residue as a numbered decision list, not as prose.** Inbox sync always leaves three groups the agent should not decide alone: (a) rows flipped to a stronger status on weak-but-plausible evidence (cold-outreach policy replies), (b) emails that state a closure but only via board preference mismatch (kept `Rejected`), (c) rejection emails with no tracker row at all (offer to create them per the routing rule). Give the concrete ID/employer/basis for each so the user can answer "keep" or "revert" in one line — and once they answer, apply it in the same turn instead of re-explaining.
+
+### Matching an inbox email to a row — employer FIRST, title second
+
+Title-only matching produces confident wrong pairs; it must never be the primary key. Order:
+
+1. **Employer from the subject**, one regex per platform family (the `Application update for <title> at <employer>` shapes above).
+2. **Employer from the body** — `position at <X>`, `position of <title> with <X>`, `role at <X>`.
+3. **Employer from the sender domain root** — last resort, and it is a *platform*, not an employer, whenever the domain is `seek / jobstreet / myworkday / greenhouse / workablemail / lever / people-first / smartrecruiters / candidate(s) / notifications / oracle / talentlink / talentacquisition`.
+4. **Then** title match inside that employer's rows only, and only against rows whose status is live (`Applied`, `Not Applied`, `Pending`, `Screening / HR Call`).
+
+Hard rules learned the expensive way:
+
+- **A job-board relay's sender domain is not the employer.** A `@myworkday.com` mail delivering `<Agency> - Project Accountant` can belong to a completely different local employer named in the body (`apply to our Project Accountant position at <Company>`). Read the body's `position at …` line before trusting any domain; a domain-only resolve wrote two INTL rows for what were LOCAL reqs.
+- **One employer, several live reqs → title match is mandatory; no match means NO flip.** `Application Outcome: Project Accountant` cannot decide between `Project Accountant (Telco AU & New Energy)` and `… (Infrastructure / Water NZ)`, nor between `… - WA` and `… - SA`. Leave both `Applied` and report the ambiguity instead of picking the first.
+- **Employer matches but title does not → that is a DIFFERENT req, not a rejection of the tracked one.** An email advertising `Opportunities for experienced Payroll Officers` does not close a tracked `Accountant (Project & Commercial)` row. Writing `Rejected` there would be false.
+- **Requisition numbers beat everything.** A `Requisition Number: <n>` in the mail that matches no existing row means **new row**, not a flip of a sibling req under the same employer.
+- **SEEK / Jobstreet "has viewed your application" and "job has expired" are not rejections.** Only `unlikely to progress further` / `tidak akan mengalami kemajuan lebih jauh` / `belum dapat dilanjutkan` close an application. An `AppAdExpire` mail argues `Expired`, not `Rejected`.
+- **LOCAL has no `NOTE` column — the note column is V (index 21)**, and its F is `CV / Cover Letter Ready?`, not `Submitted`. A flip batch written with the INTL column indexes lands the note in a column that does not exist on that tab.
+
+**Split the write into labour that can be verified:** flips (`E` → `Rejected` + evidence in the note col + clear `H`) and new rows (`E=Rejected`, no `G`, evidence in note col, employer + title + country + source) are two different shapes — build both in one `batchUpdate`, then read back every range and diff each cell against the intended value. Confirm the batch by the read-back, not by `totalUpdatedCells`.
+
+### Local Gmail cache — read this BEFORE any inbox/sent scan
+
+A local mirror of the mailbox turns inbox/sent scanning into SQL instead of live API bursts. Check whether the user already keeps one (any `mailcache.py` / `gmail_cache.db` on the machine) and use it; if not, build it once per `scripts/` conventions:
+
+```bash
+PY="<the Python that has googleapiclient>"
+"$PY" mailcache.py sync                      # incremental, idempotent, resumes after 403
+"$PY" mailcache.py search "unfortunately" --folder inbox --limit 40
+"$PY" mailcache.py search "interview" --folder sent --since YYYY-MM-DD
+"$PY" mailcache.py get <message_id> --chars 6000
+"$PY" mailcache.py stats
+```
+
+SQLite table holds id, threadId, folder, date_utc/ts, from/to/cc, subject, snippet, full plain-text body (HTML stripped), labelIds, attachment names/sizes/attachmentIds. Attachments are not downloaded — fetch on demand via `users().messages().attachments().get`.
+
+- **Standing user rule (make it explicit with the user): every "update" request includes reading mail that is not yet cached** — read AND unread, inbox AND manually-archived. Manual archiving (`in:inbox` removal) hides mail from a naive `in:inbox` query, so hold three folder tuples: `in:inbox` → `inbox`, `in:sent` → `sent`, and `-in:chats -in:spam -in:trash -in:inbox -in:sent` → `archive`. Read vs unread needs no API call: `label_ids` stores `UNREAD`.
+- A rejection pass = `mailcache.py sync` (cheap, catches mail since last run), then the classifier script in dry-run, then `--commit`. Rules that matter: a **requisition number beats every title match**; a **stronger title match wins even when another row of the same employer is live**; a **row whose `Date Applied` is later than the email is `stale`, not a rejection**; and a **vendor/auto-reply/closed-job mail is not a rejection** (`has expired`, `unable to accept CVs via email`). Re-running is idempotent because flipped rows leave the live set.
+- Report the residue (`no_row`, `already`, `ambiguous`, `stale`) and end with a read-back `VERIFY OK`.
+- Live API is still required for: sending, drafting, label changes, attachment download. The cache is a snapshot — if "did anything arrive today" matters, `sync` first.
 
 ### Gmail rate limit
 

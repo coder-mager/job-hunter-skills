@@ -10,8 +10,9 @@ Use for a "cari lowongan terbaru, taruh di tracker" harvest. Each board answers 
 | `lmia.ca` | CA | Employer **filed** an LMIA (page wording: "has applied … once the application is approved") — never a granted LMIA | Approval. Write col S `Pending LMIA — NOT yet approved`. Page also carries a `Languages` block that is the actual requirement (French-only = blocker) and an `Applications ends` date |
 | `482jobs.com` | AU | The ad says sponsorship is available (often only *after probation*) | Employer identity — listings are anonymised ("Accounting firm, Sydney NSW") |
 | `jobbank.gc.ca` | CA | The posting is live and names the employer | Any LMIA: "LMIA requested" means filed, not approved |
-| `jobbank.gc.ca` | CA | The posting is live and names the employer | Any LMIA: "LMIA requested" means filed, not approved |
 | `lmia.a3eecosystem.com` | CA | Positive LMIAs already granted for a NOC, with province + quarter | Any individual open requisition |
+| `arbeidsplassen.nav.no` | NO | Live NAV (state) postings; `/stillinger?searchString=<term>` and `occupationLevel1=Finans` both filter; RSS available | No visa data at all — NO has no sponsor register |
+| `als.fo` (+ `euraxess.fo`, employer sites) | FO | Live Faroese postings under `/en/finding-work` | No visa data; the market is tiny — expect single digits |
 | `jobthing.nl` | NL | Employer’s own site is the apply target; IND-sponsor badge on the listing | That the badge means this req is sponsored |
 | `nodutchneeded.com` | NL | Same IND register match, twice-daily refresh, English-only filter | Employer names hidden behind membership |
 | `iamexpat.nl` | NL | Live expat-facing postings, category + city | No visa data at all |

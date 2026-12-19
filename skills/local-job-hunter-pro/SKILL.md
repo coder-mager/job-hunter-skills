@@ -1,7 +1,7 @@
 ---
 name: local-job-hunter-pro
 description: Mandatory live-search local job discovery in the candidate's own market across all seniority levels (Staff/Officer to Manager/Senior), batch ranking, strict Layer-1 JD screening (active open status, verified direct URL, location/work-arrangement fit, zero expired/scam postings), Embassy & Diplomatic Mission (LES) job search in the candidate's home city, Gmail status sync, follow-ups, upskilling, LinkedIn optimization, and spreadsheet tracking (Job Tracker (LOCAL) tab) across the role tracks defined in the skill, in the candidate's home region, country-wide, and remote-local. Only roles at or above the candidate's compensation floor (set in `references/candidate-facts.md`) qualify; sub-floor roles are ranked last and flagged. Use whenever the user asks to find, refresh, screen, rank, or track local jobs.
-version: "2.1.0"
+version: "2.2.0"
 author: "Djolly Pranata (generalized for public reuse)"
 license: "MIT"
 metadata:
@@ -40,7 +40,7 @@ If the facts file is still the empty template, STOP and ask the user for CV fact
 
 Search defaults that stay in this skill (they are policy, not facts):
 
-- **Mobility:** prefer roles reachable from the candidate's current city plus remote-local roles; include site-based or satellite hubs only when a site allowance, roster, or housing is offered (replace the example list with your own market's hubs) only when a site allowance, roster, or housing is offered.
+- **Mobility:** prefer roles reachable from the candidate's current city plus remote-local roles; include site-based or satellite hubs only when a site allowance, roster, or housing is offered.
 - **Languages:** flag any role requiring a language the candidate does not hold at working level — never assume.
 - **Local compliance advantage:** for roles inside the candidate's own country, local tax and statutory exposure (income tax, VAT/consumption tax, withholding, statutory reporting) is an asset; cite only the credentials listed in the facts file. Do not invent named tax credentials.
 - **Employment type:** full-time / permanent only. Drop part-time, freelance, fractional, contractor and hourly-rate postings at the search stage. Remote/hybrid is fine if the contract is full-time.
@@ -83,7 +83,7 @@ This skill is written for Hermes Agent. Two of its recipes assume Hermes tools: 
 
 ### 1. Live Multi-Portal Local Search with Strict Source Priority & Direct Individual URLs
 
-- **Priority 1 (Preferred - Official Employer / Multinational / State-Owned / Embassy ATS Direct Job Posting):** Search for and link directly to the specific individual vacancy on the employer's official ATS or career portal (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, SuccessFactors, Taleo, BambooHR, official company career pages, BUMN career portals, or Jakarta Embassy LES portals).
+- **Priority 1 (Preferred - Official Employer / Multinational / State-Owned / Embassy ATS Direct Job Posting):** Search for and link directly to the specific individual vacancy on the employer's official ATS or career portal (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, SuccessFactors, Taleo, BambooHR, official company career pages, BUMN career portals, or Embassy LES portals). **Query the ATS's keyless JSON endpoint before scraping the careers page** — the endpoint shapes that return a whole board plus full JDs over plain HTTP (Workday CxS, Oracle Recruiting Cloud, Eightfold, SuccessFactors CSB, Greenhouse/Lever/Ashby/BambooHR) and the ones that refuse scripted access are in `references/employer-ats-recipes.md`.
 - **Priority 2 (Second Choice - Established local job boards):** When no direct employer ATS link is publicly accessible, use the established job portals of the candidate's market (always linking to the specific individual job posting URL, never generic search result pages):
   - **Primary local boards (example — replace with your market's):** `id.jobstreet.com`, `glints.com/id`, `kalibrr.com`, `linkedin.com/jobs`, `dealls.com`, `karir.com`, `id.indeed.com`, `lokern.id`, `jobid.co.id`, `jobs.id`, `infoloker.id`, `careerjet.co.id`
   - **Government & Tech/Startup Boards (example — replace with your market's):** `karirhub.kemnaker.go.id`, `techinasia.com/jobs`, `kitalulus.com`, `urbanhire.com`, `cake.me`

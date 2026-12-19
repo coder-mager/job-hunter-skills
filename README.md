@@ -6,7 +6,7 @@ that supports Markdown skills (Hermes Agent, Claude Code, Cursor, Codex, Antigra
 | Skill | Scope |
 |---|---|
 | `skills/global-job-hunter-pro` | Overseas roles with visa sponsorship + Embassy / Diplomatic Mission (LES) vacancies. 30+ markets, EURES + national PES portals, sponsor-register verification, keyless sponsor-board scrapers. |
-| `skills/local-job-hunter-pro` | Local market roles (default: Indonesia — editable), including remote-local, with a compensation floor held in the facts file. |
+| `skills/local-job-hunter-pro` | Local market roles for any market you configure — the skill ships with Indonesia as the worked example, editable — including remote-local, with a compensation floor held in the facts file. |
 | `skills/job-tracker-sync` | The tracker layer both hunters write into: sheet layout, ID rules, dedupe, match scoring, status sync from Gmail, drift recovery. Includes runnable scripts. |
 | `skills/resume-ats-optimizer` | CV-vs-JD keyword/format audit with an honest score model and a forbidden-claims list. |
 
@@ -28,12 +28,11 @@ and an explicit forbidden-claims list so the assistant cannot overstate your CV.
 2. Copy `candidate-facts.template.md` into **each hunter skill** as `references/candidate-facts.md`.
 3. Fill it in. Every `TODO` must go. This is the only file with your personal data.
 4. Point the tracker skill at your own sheet ID, tab gids and token path (placeholders:
-   `<SPREADSHEET_ID>`, `<LOCAL_GID>`, `<CPNS_GID>`, `<YOUR_TOKEN_DIR>`).
+   `<SPREADSHEET_ID>`, `<LOCAL_GID>`, `<CPNS_GID>`, `<YOUR_TOKEN_DIR>`). The bundled
+   `safe_append.py` reads them from `TRACKER_SHEET_ID` and `TRACKER_TOKEN` instead of hardcoding.
 5. Run: *"Find me project accountant roles in the UK that offer visa sponsorship."*
 
 Both hunters refuse to search while the facts file is still a template — that is intentional.
-
-The skills will refuse to search while the facts file is still a template — that is intentional.
 
 **Portability honest note.** Written for Hermes Agent, and two recipes use Hermes-only tools
 (preview pane, `google-workspace` for Sheets/Gmail). On Claude Code / Cursor / Codex the screening,
@@ -50,12 +49,19 @@ both skills carry a `## Tool portability` section saying exactly that.
     Optional layer 2: check the country's official sponsor register (UK, NZ, AU, NL, IE, CA).
   - Local: open + unexpired + legitimate employer + at/above your compensation floor.
 - **Ranking** — a 5-dimension 1.0–5.0 rubric, so a batch is comparable instead of a vibe.
+- **Sweeping** — one entry point with a SQLite ledger (`seen(url PK)`): a URL is fetched once
+  ever, a title prefilter runs on the slug before the fetch, and the report is a funnel per
+  source. Regression-writing is append-only, verified by read-back.
 - **Tracking** — writes to a spreadsheet (Google Sheets or local `.xlsx`) with de-duplication
   on two keys, stable IDs, and a preserved status history.
 - **Status sync** — reads recruiter mail and proposes status changes; never writes without
-  confirmation; never auto-marks an offer.
+  confirmation; never auto-marks an offer. Where a local mailbox mirror exists
+  (`mailcache.py` → SQLite), inbox/sent scans become SQL instead of live API bursts.
 - **Follow-ups** — drafts only, capped at 2 per application, never auto-sent.
 - **Gap analysis** — recurring missing skills across postings → upskilling plan.
+- **Employer ATS recipes** — keyless JSON endpoint shapes (Workday CxS, Oracle Recruiting Cloud,
+  Eightfold, SuccessFactors, Greenhouse/Lever/Ashby/BambooHR) plus the hosts that refuse scripted
+  access, so the cheapest-discovery step is a query rather than a scrape.
 
 ## Design constraints worth knowing
 
