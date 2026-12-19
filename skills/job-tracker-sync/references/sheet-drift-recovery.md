@@ -28,7 +28,7 @@ The diff against the revision is contaminated by the user's own concurrent edits
 |---|---|---|
 | ISO date ↔ 5-digit integer (`2026-12-13` ↔ `46369`) | nobody — read-format artifact | ignore; re-read with `FORMATTED_VALUE` to compare text |
 | `[Dedupe …]` in F, and rows present in the baseline but gone live | user's dedupe | ignore; gaps are correct |
-| New IDs at the bottom (`JOB-652`+ under baseline `JOB-651`) | user / other process | ignore; they shift every row below them |
+| New IDs at the bottom (`JOB-000652`+ under baseline `JOB-000651`) | user / other process | ignore; they shift every row below them |
 | `Applied`, `Not Qualified`, `Withdrawn`, `Rejected` where baseline had `Not Applied` | user's Gmail sync / manual pass | ignore; never revert |
 | A note carrying **your** marker (`[Dead-link recovery …]`, `[Status check …]`) on a row that is not in your target list | you | revert to baseline |
 | A URL belonging to a target ID parked on a different ID | you | revert to baseline, then re-apply at the right row |

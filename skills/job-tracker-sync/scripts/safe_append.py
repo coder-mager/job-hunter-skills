@@ -100,8 +100,8 @@ def selfcheck():
     hdr, start, out = plan(intl, "Job Tracker (INTL)", [["", "C", "T", "Ireland", "Applied"]])
     assert (hdr, start, out[0][0], len(out[0])) == (4, 7, "JOB-003", 25), (hdr, start, out[0][:1])
     loc = [["", "", "", "", "MASTER PLAN"], ["Candidate"], [""], HEADER,
-           ["LOC-009", "A", "T", "Indonesia", "Applied"]]
-    hdr_l, start_l, out_l = plan(loc, "Job Tracker (LOCAL)", [[], ["LOC-020", "B", "T", "Indonesia", "Applied"]])
+           ["LOC-009", "A", "T", "Local Market", "Applied"]]
+    hdr_l, start_l, out_l = plan(loc, "Job Tracker (LOCAL)", [[], ["LOC-020", "B", "T", "Local Market", "Applied"]])
     assert (hdr_l, start_l, [r[0] for r in out_l]) == (4, 6, ["LOC-010", "LOC-020"]), (hdr_l, start_l, out_l)
     assert len(out_l[0]) == 22 and col_letter(25) == "Y" and col_letter(22) == "V"
     for bad in ([[ "Job ID"]], [], [HEADER[:4] + ["Status"]]):

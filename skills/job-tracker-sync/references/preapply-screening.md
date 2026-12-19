@@ -26,7 +26,7 @@ Goal: for every `Not Applied` row, a one-line verdict — `fit` / `caution` / `b
 | Dead link | jobviewtrack 404, LinkedIn slug → unrelated posting, empty URL cell | 🔴 delete |
 | Onsite/hybrid | Onsite or N-days-in-office at an overseas site, agency posting on behalf of client | 🟠 caution |
 | Pay | USD/month well under market for the seniority | 🟠 caution |
-| Timezone | Overlap hours that mean a night shift (e.g. 8–17 EST for an Indonesian resident) | 🟠 caution |
+| Timezone | Overlap hours that mean a night shift (e.g. 8–17 EST for a resident in a much later time zone) | 🟠 caution |
 
 ## Source-specific notes
 

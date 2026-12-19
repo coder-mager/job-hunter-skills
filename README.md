@@ -6,7 +6,7 @@ that supports Markdown skills (Hermes Agent, Claude Code, Cursor, Codex, Antigra
 | Skill | Scope |
 |---|---|
 | `skills/global-job-hunter-pro` | Overseas roles with visa sponsorship + Embassy / Diplomatic Mission (LES) vacancies. 30+ markets, EURES + national PES portals, sponsor-register verification, keyless sponsor-board scrapers. |
-| `skills/local-job-hunter-pro` | Local market roles for any market you configure — the skill ships with Indonesia as the worked example, editable — including remote-local, with a compensation floor held in the facts file. |
+| `skills/local-job-hunter-pro` | Local market roles for any market you configure — the skill ships with one localized market as the worked example, editable — including remote-local, with a compensation floor held in the facts file. |
 | `skills/job-tracker-sync` | The tracker layer both hunters write into: sheet layout, ID rules, dedupe, match scoring, status sync from Gmail, drift recovery. Includes runnable scripts. |
 | `skills/resume-ats-optimizer` | CV-vs-JD keyword/format audit with an honest score model and a forbidden-claims list. |
 

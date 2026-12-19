@@ -11,7 +11,7 @@ PY="<PYTHON_WITH_GOOGLE_CLIENT>"
 
 ## 1. Required language — the check that let a French-only job through
 
-`lmia.ca/jobs/accounting-technician-50410355` (JOB-967, Capitale Impressions inc., Québec) prints `Languages: French` in its structured block. The row was written with `S=Yes`, Country=Canada, no language note, and the user found it on his own. Québec employers posting `Français` means French is the working language — a hard blocker for an English/Indonesian speaker.
+`lmia.ca/jobs/accounting-technician-50410355` (a Québec agency posting) prints `Languages: French` in its structured block. The row was written with `S=Yes`, Country=Canada, no language note, and the user found it on his own. Québec employers posting `Français` means French is the working language — a hard blocker for a candidate who does not speak French.
 
 Rules:
 - **Structured boards (lmia.ca, Job Bank) print a `Languages` block: it IS the requirement.** Read it verbatim into the gate and into col V. If the block names a language the user does not speak and does not say `or English`, the row is a BLOCKER. `English or French` is fine; `French` alone is not.

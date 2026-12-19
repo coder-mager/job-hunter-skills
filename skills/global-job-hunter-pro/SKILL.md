@@ -12,7 +12,7 @@ metadata:
 ---
 # Global Job Hunter Pro
 
-An integrated workflow for discovering (strictly via **mandatory live web search**) and batch-ranking visa-sponsored overseas roles across **all seniority levels (Junior, Officer, Associate, Specialist, Mid-Level, and Senior)** as well as Locally Engaged Staff (LES) roles at Embassies & Diplomatic Missions in the candidate's home city (this skill was written for Jakarta, Indonesia — change it in `references/candidate-facts.md` §7 if you are elsewhere) across the role tracks defined below, enforcing strict Layer-1 JD screening, prohibiting general careers/search landing pages in favor of direct individual job posting URLs, syncing application statuses with Gmail, tracking outcomes and follow-ups in the single Master Plan Google Sheet, mapping skill gaps, and optimizing LinkedIn visibility.
+An integrated workflow for discovering (strictly via **mandatory live web search**) and batch-ranking visa-sponsored overseas roles across **all seniority levels (Junior, Officer, Associate, Specialist, Mid-Level, and Senior)** as well as Locally Engaged Staff (LES) roles at Embassies & Diplomatic Missions in the candidate's home city (the reference run used one specific city — set yours in `references/candidate-facts.md` §7) across the role tracks defined below, enforcing strict Layer-1 JD screening, prohibiting general careers/search landing pages in favor of direct individual job posting URLs, syncing application statuses with Gmail, tracking outcomes and follow-ups in the single Master Plan Google Sheet, mapping skill gaps, and optimizing LinkedIn visibility.
 
 ## When to Use
 

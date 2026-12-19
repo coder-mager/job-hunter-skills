@@ -20,7 +20,7 @@ Keep this file out of version control. It contains personal data — commit only
 - LinkedIn: TODO
 - Portfolio / website: TODO
 - Work authorisation: TODO
-  - e.g. `Citizen of Indonesia — requires employer work permit / visa sponsorship for overseas roles`
+  - e.g. `Citizen of <country> — requires employer work permit / visa sponsorship for overseas roles`
   - e.g. `EU citizen — full work rights in EU/EEA`
   - e.g. `Permanent resident of Canada — no sponsorship needed`
 - Languages: TODO (language — level — evidence, e.g. `English — C1 — EF SET 62/100, 2024`)

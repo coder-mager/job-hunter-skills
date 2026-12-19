@@ -22,14 +22,14 @@ Sheet `<SPREADSHEET_ID>` holds two trackers. Every status change, row add, or in
 
 | Role location | Tab | ID prefix |
 |---|---|---|
-| Indonesia (PT ..., Jakarta, IDR salary) | `Job Tracker (LOCAL)` | `LOC-nnn` |
+| Local market (e.g. `PT ..., City, local currency salary`) | `Job Tracker (LOCAL)` | `LOC-nnn` |
 | Everything else (AU/NZ/CA/GB/US/EU) | `Job Tracker (INTL)` | `JOB-nnn` |
 
-**Route on where the job sits, not where the company is headquartered.** A Dutch/Multinational employer advertising a post in South Jakarta is `LOCAL`; the same employer's Rotterdam req is `INTL`. Read the posting's location line before picking a tab — HQ country is the wrong signal and produces rows the user has to move by hand.
+**Route on where the job sits, not where the company is headquartered.** A multinational employer advertising a post in your LOCAL market is `LOCAL`; the same employer's home-country req is `INTL`. Read the posting's location line before picking a tab — HQ country is the wrong signal and produces rows the user has to move by hand.
 
 If an employer could plausibly sit in either, ask. Otherwise apply the rule without asking — the user explicitly authorized adding missing rows to the correct tab (2026-12-09).
 
-When an inbox rejection has no row in either tab, create the row in the tab the rule dictates: `JOB-nnn` for international, `LOC-nnn` for Indonesia. Do not ask which tab.
+When an inbox rejection has no row in either tab, create the row in the tab the rule dictates: `JOB-nnn` for international, `LOC-nnn` for the local market. Do not ask which tab.
 
 An acknowledgement ("we have received your application") for a role still live is also a row — append it as `Applied` with the email date. An inbox-sync request authorizes that append; gating it behind a clarify prompt strands the sync half-finished when the answer does not arrive. Ask only when the employer or the exact title cannot be read off the email.
 
@@ -53,9 +53,9 @@ LOCAL is **not** a mirror of INTL. It has its own `LOC-nnn` ID space and its own
 |---|---|---|---|
 | `Job Tracker (INTL)` | 0 | 3 | A–Y data (25) + Z–AC audit block (29 total) |
 | `Job Tracker (LOCAL)` | <LOCAL_GID> | 4 | A–V (22) |
-| `Embassy Jobs (Indonesia)` | 3 | — | 16 |
+| `Embassy Jobs` | 3 | — | 16 |
 | `Embassy Career Database` | 4 | — | 27 |
-| `CPNS & BUMN Indonesia` | <CPNS_GID> | — | 9 |
+| `CPNS & State-Owned` | <CPNS_GID> | — | 9 |
 | `Dashboard` | 1 | — | 11 |
 | `Visa & Strategy Guide` | 2 | — | 9 |
 
@@ -155,7 +155,7 @@ PY="<PYTHON_WITH_GOOGLE_CLIENT>"
 
 `rows.jsonl` = one line per candidate `{"id","company","title","url","source"}`. Report the funnel `fetched → PASS → CAUTION → BLOCKER → DEAD`; a sweep that appends blocked/dead rows is a failed sweep. Full rules: `references/discovery-gate.md`.
 
-Non-negotiables from that gate — these are the mistakes that put a French-only job in the tracker (JOB-967, Capitale Impressions inc., Québec, `Languages: French`):
+Non-negotiables from that gate — these are the mistakes that put a French-only job in the tracker (a Québec posting by a French-language agency, `Languages: French`):
 
 1. **Read the ad's language requirement.** Structured boards (lmia.ca, Job Bank) print a `Languages` block — that block IS the requirement. A language the user does not speak, with no `or English`, is a **BLOCKER**: do not append the row. `English or French` passes; `French` alone does not.
 2. **`Pending LMIA` is never col S `Yes`.** lmia.ca's own text is *"has applied for a Labour Market Impact Assessment … once the application is approved"* = filed, unapproved. Write `Pending LMIA — NOT yet approved` in S and put the caveat in V.
@@ -204,7 +204,7 @@ Rules:
 21. **A block that has already landed above the header is repaired by deleting its rows, not by editing them.** Read the block back and assert its col A is exactly the IDs you meant to append (a wrong-range delete is unrecoverable), `deleteDimension` that range with the sheetId, re-read to confirm the header is back at its row, then re-append anchored at the header. The row-count/status distribution is only trustworthy after the header assert passes — a scan that builds `row_of` from a fixed `HEADER_ROW` fails as `header moved`, which is the intended tripwire, not a bug to work around.
 22. **Verify dates with `FORMATTED_VALUE`, not `UNFORMATTED_VALUE`.** G written as a Google serial (a bare `USER_ENTERED` int, or an ISO string) reads back as a float under `UNFORMATTED_VALUE`, so diffing that number against an intended ISO string reports a false `VERIFY FAILED` on a correct write. Read the touched ranges back with `valueRenderOption="FORMATTED_VALUE"` for the date columns, or convert serial → ISO against base `1899-12-30`, and keep `UNFORMATTED_VALUE` only for the numeric columns (N score, U deadline serials).
 23. **Set F once per row, or the evidence note is lost.** F carries the canonical word (`Submitted`) *and* the `[Gmail Sync …]` evidence. Writing them as two separate ranges in the same `batchUpdate` makes the second overwrite the first — the row ends up with the note only, or with `Submitted` only. Build the single combined value (`Submitted\n[Gmail Sync …] …`) in Python and write it once; after a note was already appended in an earlier run, read F first and concatenate with `\n` rather than re-sending the word.
-24. **Company names in the sheet drift, so exact-match dedupe misses.** `norm()` gives the same string for `"North London NHS Foundation Trust (NLFT)"` and `"North London Nhs Foundation Trust Nlft"` only when the parenthesised suffix is handled on both sides — a title-cased older pass drops it on one side only. Use `same_co(a, b)`: equal after `norm()`, or one a prefix of the other once both exceed 8 chars. Apply it on both sides of the key comparison, not only when grepping the tab by employer.
+24. **Company names in the sheet drift, so exact-match dedupe misses.** `norm()` gives the same string for `"<City> Health Trust (CHT)"` and `"<City> Health Trust Cht"` only when the parenthesised suffix is handled on both sides — a title-cased older pass drops it on one side only. Use `same_co(a, b)`: equal after `norm()`, or one a prefix of the other once both exceed 8 chars. Apply it on both sides of the key comparison, not only when grepping the tab by employer.
 25. **An application confirmation matching a row still `Not Applied`** → flip `E=Applied`, `G` = confirmation date, `H` = max(G+10, today), and say in the note that the row was `Not Applied` before. This is the normal shape when the user applies off-tracker: the confirmation is the only proof the application exists, so `Not Applied` is stale data, not a contradiction. Still requires the same employer+title tier match — a confirmation for a sibling req stays `Not Applied` and goes to the residue list.
 26. **Greenhouse/Ashby mails: the ack and the reject are two different bodies, so read both.** The acknowledgement carries the employer but often not the title (`Thank you for applying to <X>`); the rejection body carries the title but not always the employer. Pair `Thank you for applying to <X>` (ack) with the title inside the reject body to build the `(company, title)` key before matching — reading either mail alone yields a key that matches nothing and the row silently stays unflipped.
 
@@ -221,7 +221,7 @@ Match on `(norm(company), norm(title))`, where title normalization strips `[...]
 1. **Same URL → duplicate.** Keep the row with a status + date applied (`Applied`/`Rejected`/`Withdrawn` beats blank).
 2. **Board-index URL vs real posting URL → duplicate.** Weak sources are `sponsorhire.co.uk`, `visasponsor.jobs`, `*/my-activity/applied-jobs`; keep the employer/NHS/Job Bank/SEEK posting URL.
 3. **JobStreet/SEEK applied-list rows (`/my-activity/applied-jobs`) are never a posting.** They bookmark the same application already written from the real posting — always merge.
-4. **Different req IDs / different cities / different countries → NOT a duplicate.** Michael Page `JN-…` pairs, Agoda 8255760 vs 8364768, Marriott 26150400 vs 26139694, UNOPS 5182 vs 5404, Downer AU/NZ reqs, `Payroll Officer` vs `Payroll Officer (Temporary)` all stay.
+4. **Different req IDs / different cities / different countries → NOT a duplicate.** Agency `JN-0001123` vs `JN-0001188` pairs, hotel-group reqs `25100400` vs `25139694`, project-services reqs `5182` vs `5404`, the same employer's AU and NZ reqs, `Payroll Officer` vs `Payroll Officer (Temporary)` all stay.
 5. **When merging, do not lose state.** Append `[Dedupe YYYY-MM-DD] Merged duplicate row <dropped ID> — status X, date applied Y` to the kept row's note, and upgrade status *only* upward (`Applied` beats `Viewed`/`Not Applied`/`Withdrawn`). Never downgrade.
 
 Back up both tabs to CSV in `cache/scratch/` first, then `deleteDimension` in descending row order from a fresh `A:` read. **Never renumber surviving IDs** — gaps are correct. Verify after: no duplicate IDs, no residual `(company,title)` group, status counts printed.
@@ -263,7 +263,7 @@ subject:("application update" OR "application status" OR "your application")
 **SEEK / Jobstreet relays are the highest-yield family and need a separate pass.** They arrive as one email per application with subject `Application update for <title> at <employer>` (or `Pembaruan lamaran untuk … di …`) and the decision buried in a boilerplate body. Harvest them by parsing the *subject*, not the body: `re.match(r"Application update for (.+?) at (.+)$", subject)`, then read the body only to classify closure vs ack (`unlikely to progress` / `tidak akan mengalami kemajuan` / `belum dapat dilanjutkan` = closure). These carry no posting URL but do carry the exact employer+title pair, so they match tracker rows cleanly and also expose rows the tracker never had.
 ```
 
-Match on a normalised `(company, title)` for the rejection class too — normalise by lowercasing, stripping `[...]`/`(...)` segments and the noise words `pt pty tbk ltd inc llc plc group limited corp co the of and recruitment australia new zealand nz uk ireland`, then collapsing non-alnum. This is what makes `Forvis Mazars In Ireland` meet `Forvis Mazars Ireland` and `Private Advertiser` meet its SEEK `advertised by Private Advertiser` line; a raw `in` test misses both.
+Match on a normalised `(company, title)` for the rejection class too — normalise by lowercasing, stripping `[...]`/`(...)` segments and the noise words `pt pty tbk ltd inc llc plc group limited corp co the of and recruitment australia new zealand nz uk ireland`, then collapsing non-alnum. This is what makes `<Firm> in <Country>` meet `<Firm> <Country>` and `Private Advertiser` meet its SEEK `advertised by Private Advertiser` line; a raw `in` test misses both.
 
 Classify on the **cleaned body**, not the subject and not the regex hit alone. Strip `<style>`/`<script>` blocks and CSS before matching.
 
@@ -352,7 +352,7 @@ Matching priority (title-only matching produces confident wrong pairs — `Accou
 2. **Company/title token overlap**, requiring employer AND title agreement.
 3. **Recipient domain ↔ row `HR / Recruitment Email` domain**.
 
-Multi-application emails: one email per employer can cover several requisitions (`covers 2 posting(s)` — Sky, Aldi, SNG, EY, Frp, Deliveroo…). Expand to **every** matching `Not Applied` row of that employer, not one row; the note records how many postings the email covered. Do not expand past the employer's own rows — token over-match pulled 7 non-candidates at one firm.
+Multi-application emails: one email per employer can cover several requisitions (`covers 2 posting(s)` — two different titles under one careers inbox). Expand to **every** matching `Not Applied` row of that employer, not one row; the note records how many postings the email covered. Do not expand past the employer's own rows — token over-match pulled 7 non-candidates at one firm.
 
 Report the residue as two honest groups, never invented rows: *sent emails with no tracker row* (personal-domain outreach: recruiting firms, universities, Outlook/Gmail-direct employers) and *rows matched by an application whose email was ambiguous* (multi-req employers). Offer new rows as a separate GO-gated batch.
 
@@ -363,7 +363,7 @@ Before the user applies one by one: read the tab, filter `col E == "Not Applied"
 Core rules:
 
 1. The tracker's Country column is a **claim**, not a fact — verify against the job body. RemoteOK pages in particular render a nav sidebar listing ~20 countries (🇵🇹 Germany 🇺🇦 Ukraine …); that is site navigation, never the posting's location. Read the main description container only (`.description` on RemoteOK, `.jobs-description__content` / `#jobDescriptionText` on LinkedIn/Indeed, else `document.body.innerText` sliced).
-2. Treat as **hard blockers** (recommend delete): a required language the user does not speak; a mandated work location outside Indonesia ("must be performed from within India", onsite/hybrid in-country); an existing right-to-work/permanent-residency demand; a dead or wrong-target URL. Treat onsite/hybrid, sub-market salary, and night-shift timezone overlap as **caution**, not auto-delete.
+2. Treat as **hard blockers** (recommend delete): a required language the user does not speak; a mandated work location outside the candidate's home country ("must be performed from within <country>", onsite/hybrid in-country); an existing right-to-work/permanent-residency demand; a dead or wrong-target URL. Treat onsite/hybrid, sub-market salary, and night-shift timezone overlap as **caution**, not auto-delete.
 3. "Right to work in NZ/AU" ≠ visa sponsorship. A posting that demands residency/valid visa already rules the user out; flag it rather than assume the employer will sponsor.
 4. Dead links are evidence too: `jobviewtrack.com/v2/...` 404s, LinkedIn cross-region redirects that land on an unrelated posting (always compare the page title to the row title), and a blank URL cell all disqualify a row.
 5. Blocked sources (Careerjet CAPTCHA, Indeed "Request Blocked", SEEK "Just a moment") are **unverified**, not failed — mark `?`/manual-check and never write a blocker note based on them.
@@ -377,10 +377,10 @@ User asks "buka LinkedIn, liat job applied, update spreadsheet". Surface: `https
 1. Drive the **desktop_preview pane** (`desktop_preview(action='open', url=...)` → `drive_preview(action='elements')`), which carries the user's real session. An automated browser session on this route hits the login wall or "Page not found"; don't burn time there.
 2. Stage tabs are `Saved / In Progress / Applied / Interview / Archived` and carry counts (`Applied · 57`). Click the Applied label; the URL flips to `?stage=applied`.
 3. Cards are **10 per page**. Pagination refs are renamed with suffixes after every click (`btn-page-2` → `btn-page-2-1` → `btn-page-2-2`); re-run `drive_preview(action='elements', full=true)` on each page instead of reusing refs. Read card text with `desktop_preview(action='read')`.
-4. Card text shape: `<title> (Verified job)\n<title> [metadata]\n<employer> · <location> (<arrangement>)\nApplied <rel>\n(<posted>)`. Strip the `(Verified job)` suffix. A card with no employer line (`Jakarta, Indonesia • (On-site)` only) — write `(employer not shown on LinkedIn)` in col B; never invent the company.
+4. Card text shape: `<title> (Verified job)\n<title> [metadata]\n<employer> · <location> (<arrangement>)\nApplied <rel>\n(<posted>)`. Strip the `(Verified job)` suffix. A card with no employer line (city and country only, e.g. `<City>, <Country> • (On-site)` — write `(employer not shown on LinkedIn)` in col B; never invent the company.
 5. **Cards expose no job URL.** There is no usable `href` on the jobs-tracker page, so col I stays blank and col V records `URL not captured from jobs-tracker page`. Do not synthesise a `/jobs/view/{slug}` link.
 6. Applied date is relative only (`1d`, `2d`, `1w`, `2mo`, `10mo`). Convert to ISO as `today - N`, `-7N`, `-30N`; F/col-E = `Applied`, F `Submitted`, H (follow-up) = +10 days. State in the report that these are estimates derived from relative time, not LinkedIn timestamps.
-7. Routing: Indonesian cities → LOCAL; everything else INTL. `APAC`/`Remote` on a foreign employer → INTL with country cell `APAC (Remote)`.
+7. Routing: cities in the candidate's local market → LOCAL; everything else INTL. `APAC`/`Remote` on a foreign employer → INTL with country cell `APAC (Remote)`.
 8. **Dedupe before writing, and distrust a 0-match result.** Normalize company by lowercasing, dropping parenthesised segments and `pt/pty/tbk/ltd/inc/group/indonesia/recruitment`, then require company AND title agreement. If the entire list comes back unmatched, grep both tabs for a common employer (`Deloitte`, `Hays`, `Grab`) — a broken regex or a mis-quoted range returns the same silent 0 as a genuinely clean list.
 9. Write as applied rows, one `append` per tab, IDs from a fresh `A4:A`/`A5:A` read inside the same script (rule 10), then read back and print per-tab row counts plus total `Applied` count.
 
