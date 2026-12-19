@@ -2,7 +2,7 @@
 name: local-job-hunter-pro
 description: Mandatory live-search local job discovery in the candidate's own market across all seniority levels (Staff/Officer to Manager/Senior), batch ranking, strict Layer-1 JD screening (active open status, verified direct URL, location/work-arrangement fit, zero expired/scam postings), Embassy & Diplomatic Mission (LES) job search in the candidate's home city, Gmail status sync, follow-ups, upskilling, LinkedIn optimization, and spreadsheet tracking (Job Tracker (LOCAL) tab) across the role tracks defined in the skill, in the candidate's home region, country-wide, and remote-local. Only roles at or above the candidate's compensation floor (set in `references/candidate-facts.md`) qualify; sub-floor roles are ranked last and flagged. Use whenever the user asks to find, refresh, screen, rank, or track local jobs.
 version: "2.2.0"
-author: "Djolly Pranata (generalized for public reuse)"
+author: "Wira (generalized for public reuse)"
 license: "MIT"
 metadata:
   hermes:

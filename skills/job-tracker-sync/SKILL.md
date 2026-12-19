@@ -2,7 +2,7 @@
 name: job-tracker-sync
 description: Use when updating the INTL/LOCAL job tracker sheet.
 version: 1.10.0
-author: "Djolly Pranata (generalized for public reuse)"
+author: "Wira (generalized for public reuse)"
 license: MIT
 metadata:
   hermes:

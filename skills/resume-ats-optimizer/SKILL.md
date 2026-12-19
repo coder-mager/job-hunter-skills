@@ -3,7 +3,7 @@ name: resume-ats-optimizer
 description: Optimize resumes for Applicant Tracking Systems, check ATS compatibility, and analyze keyword match
 license: MIT
 metadata:
-  author: "Djolly Pranata (generalized for public reuse)"
+  author: "Wira (generalized for public reuse)"
 ---
 
 # Resume ATS Optimizer

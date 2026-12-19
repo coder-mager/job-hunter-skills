@@ -2,7 +2,7 @@
 name: global-job-hunter-pro
 description: Mandatory live-search overseas job discovery across all seniority levels (Junior to Senior), batch ranking, strict Layer-1 JD visa-sponsorship screening (explicit green-flag keywords required, zero red flags), optional Layer-2 immigration sponsor info, Embassy & Diplomatic Mission (LES) job search in the candidate's home city using strictly individual open posting URLs, Gmail status sync, follow-ups, upskilling, LinkedIn optimization, and spreadsheet tracking across the role tracks defined in the skill, in AU, NZ, CA, UK, USA, UAE, SG, TH, PH, and all European/EEA/EFTA markets (EU/EURES and 31 national PES portals). Prioritizes direct company/embassy ATS URLs first, then official national PES, expat-friendly & major job boards.
 version: "2.2.0"
-author: "Djolly Pranata (generalized for public reuse)"
+author: "Wira (generalized for public reuse)"
 license: "MIT"
 metadata:
   hermes:
