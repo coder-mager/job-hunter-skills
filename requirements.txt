@@ -1,0 +1,16 @@
+# Runtime dependencies for the bundled scripts. Nothing here is needed to read the skills.
+# Install into the interpreter that will run the render/measure step:
+#   python -m pip install -r requirements.txt
+#
+# Split by capability, because one interpreter rarely has all three:
+#   python-docx, pywin32   -> build and export CV / letter .docx (Word COM export is Windows-only)
+#   pymupdf                -> read the rendered PDF: page text, last-line word count
+#   google-api-python-client, google-auth-oauthlib -> Gmail draft + Google Sheets tracker
+#
+# The screening / scoring / tracker-shape scripts are stdlib only — they run anywhere.
+
+python-docx>=1.1
+pywin32>=306 ; sys_platform == "win32"
+pymupdf>=1.24
+google-api-python-client>=2.100
+google-auth-oauthlib>=1.2

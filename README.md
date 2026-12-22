@@ -20,6 +20,30 @@ Most "AI job search" prompts produce invented listings and inflated claims. Thes
 the opposite: grounded screening gates, direct-posting-URL rules, honest status vocabulary,
 and an explicit forbidden-claims list so the assistant cannot overstate your CV.
 
+## Prerequisites
+
+Read-only use needs nothing: the skills are Markdown. Running the bundled scripts needs Python 3.9+
+and, for the letter path, the packages in `requirements.txt`.
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+`python-docx` + `pywin32` (Word COM, Windows-only) build and export the `.docx`; `pymupdf` reads the
+resulting PDF to page-count it. The screening, scoring and tracker scripts are stdlib only, so a
+reader who never renders a letter installs nothing.
+
+Check what you actually have before blaming the skill — the usual failure is one interpreter with
+`python-docx` and another with `googleapiclient`, so a pipeline mixing both dies on
+`ModuleNotFoundError`:
+
+```bash
+python -c "import docx, win32com.client, pymupdf; print('render stack OK')"
+python -c "import googleapiclient; print('gmail/sheets stack OK')"
+```
+
+Whatever path answers `render stack OK` is `<WORD_PYTHON>` in the skill references.
+
 ## Install
 
 1. Copy the skill folders into your agent's skill directory.
@@ -37,7 +61,7 @@ and an explicit forbidden-claims list so the assistant cannot overstate your CV.
      `from jobhunt.provenance import check` and `from jobhunt.bank import Bank`.
 3. Fill it in. Every `TODO` must go. This is the only file with your personal data.
 4. Point the tracker skill at your own sheet ID, tab gids and token path (placeholders:
-   `<SPREADSHEET_ID>`, `<LOCAL_GID>`, `<CPNS_GID>`, `<YOUR_TOKEN_DIR>`). The bundled
+   `<SPREADSHEET_ID>`, `<LOCAL_GID>`, `<PUBLIC_SECTOR_GID>`, `<YOUR_TOKEN_DIR>`). The bundled
    `safe_append.py` reads them from `TRACKER_SHEET_ID` and `TRACKER_TOKEN` instead of hardcoding.
 5. Run: *"Find me project accountant roles in the UK that offer visa sponsorship."* then
    *"Tailor my CV and letter for this one and draft the email to their HR."*
@@ -154,7 +178,12 @@ you can and rewrite history if the repo is yours.
 
 ## Files that require your own credentials
 
-- Google Sheets writing: your own OAuth token (`google_token.json` + `google_client_secret.json`).
+- Google Sheets writing / Gmail drafts: your own OAuth token. The repo ships no credential and no
+  client secret. Create a Google Cloud project, enable the Sheets + Gmail APIs, make an OAuth
+  **Desktop app** client, then run any of the bundled templates with an auth helper — it writes
+  `google_token.json` next to your client secret, and both paths go in `<YOUR_TOKEN_DIR>`.
+  Scopes needed: `spreadsheets`, `gmail.modify` (read + draft; `gmail.send` is not required because
+  nothing is ever sent).
   Nothing ships authenticated. Two failure modes, different fixes: `ModuleNotFoundError: No module
   named 'google'` means the wrong interpreter (use one with `googleapiclient` installed), while
   `NOT_AUTHENTICATED` / `invalid_grant` means the token itself needs re-consent. Only fall back to a

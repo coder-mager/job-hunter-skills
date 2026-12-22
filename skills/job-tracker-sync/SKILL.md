@@ -55,7 +55,7 @@ LOCAL is **not** a mirror of INTL. It has its own `LOC-nnn` ID space and its own
 | `Job Tracker (LOCAL)` | <LOCAL_GID> | 4 | A–V (22) |
 | `Embassy Jobs` | 3 | — | 16 |
 | `Embassy Career Database` | 4 | — | 27 |
-| `CPNS & State-Owned` | <CPNS_GID> | — | 9 |
+| `Public Sector & State-Owned` | <PUBLIC_SECTOR_GID> | — | 9 |
 | `Dashboard` | 1 | — | 11 |
 | `Visa & Strategy Guide` | 2 | — | 9 |
 

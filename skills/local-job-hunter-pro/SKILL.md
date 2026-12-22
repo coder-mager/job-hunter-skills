@@ -85,8 +85,16 @@ This skill is written for Hermes Agent. Two of its recipes assume Hermes tools: 
 
 - **Priority 1 (Preferred - Official Employer / Multinational / State-Owned / Embassy ATS Direct Job Posting):** Search for and link directly to the specific individual vacancy on the employer's official ATS or career portal (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, SuccessFactors, Taleo, BambooHR, official company career pages, state-owned/public-sector career portals, or Embassy LES portals). **Query the ATS's keyless JSON endpoint before scraping the careers page** — the endpoint shapes that return a whole board plus full JDs over plain HTTP (Workday CxS, Oracle Recruiting Cloud, Eightfold, SuccessFactors CSB, Greenhouse/Lever/Ashby/BambooHR) and the ones that refuse scripted access are in `references/employer-ats-recipes.md`.
 - **Priority 2 (Second Choice - Established local job boards):** When no direct employer ATS link is publicly accessible, use the established job portals of the candidate's market (always linking to the specific individual job posting URL, never generic search result pages):
-  - **Primary local boards (example — replace with your market's):** `id.jobstreet.com`, `glints.com/id`, `kalibrr.com`, `linkedin.com/jobs`, `dealls.com`, `karir.com`, `id.indeed.com`, `lokern.id`, `jobid.co.id`, `jobs.id`, `infoloker.id`, `careerjet.co.id`
-  - **Government & Tech/Startup Boards (example — replace with your market's):** `karirhub.kemnaker.go.id`, `techinasia.com/jobs`, `kitalulus.com`, `urbanhire.com`, `cake.me`
+  - **How to pick your boards (this is the step that localises the skill):** list 6–12 boards that
+    actually carry ads in your market *and* that you can open without a login, ranked by the volume of
+    your role family. Take them from three groups — a nationwide board, a specialist/industry board
+    for your field, and your government's official employment portal (most countries run one).
+    Write the list into this section once, then keep it. Examples of the *shape* (not a
+    recommendation): a nationwide board such as `jobstreet.com`/`seek.com`/`indeed.com` per country,
+    a specialist board for your discipline, and an official portal such as `gov.uk/find-a-job` (UK),
+    `jobs.gc.ca` (CA), `apsjobs.gov.au` (AU) or the national labour-ministry job board.
+  - **Government & public-sector boards** — worth a separate pass: state-owned enterprises and
+    public bodies rarely post on commercial boards, and they hire in batches.
 - **Avoid Obscure Aggregators & Scam Sites:** Never use unverified scraper blogs, Telegram-only forwards, or sites requesting application fees. Trace any discovered role back to Priority 1 or Priority 2.
 - **ZERO General Links Rule:** Every URL stored in `Job Tracker (LOCAL)` MUST point to a specific individual job posting (with job ID or requisition slug). Never store generic keyword search result pages or general `/careers` homepages.
 - Extract the exact Company name and publicly verified HR/recruitment email. If none is published, record "Apply via Official Careers/ATS Portal (No public HR email)" and never guess email addresses.

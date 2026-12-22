@@ -27,6 +27,36 @@ comparison links at the bottom resolve against commit hashes rather than version
 
 _Nothing yet._
 
+## [2.6.0] - 2026-12-22
+
+_Commit on 2026-12-22 — make the tutorial self-sufficient: prerequisites, dependency file, OAuth
+setup, and a local-board list that does not describe one market._
+
+Three gaps stopped a fresh reader: nothing said which Python or which packages the render path
+needs, so `ModuleNotFoundError` looked like a broken skill; the credential section named a
+`google_client_secret.json` without saying how to obtain one; and the local hunter's board list was
+the author's own market spelled out, which both fingerprints the repo and leaves every other reader
+with boards they cannot open.
+
+### Added
+
+- `requirements.txt` — split by capability, with a comment naming which step needs which package and
+  noting that the screening/scoring/tracker scripts are stdlib only.
+- README `## Prerequisites` — the install command, the two import probes that tell you which
+  interpreter has what, and the rule that whichever answers `render stack OK` is `<WORD_PYTHON>`.
+- README credential section now explains the OAuth Desktop-app setup and lists the two scopes
+  actually needed (`spreadsheets`, `gmail.modify`), noting `gmail.send` is unnecessary because
+  nothing is sent.
+
+### Changed
+
+- `local-job-hunter-pro` board list replaced with a **selection rule**: pick a nationwide board, a
+  specialist board for your discipline, and your government's official portal, and write the list
+  into the section once. Keeps one worked example of the shape per group.
+- The tracker's public-sector tab placeholder and tab name are now `PUBLIC_SECTOR_GID` /
+  `Public Sector & State-Owned` in README and `job-tracker-sync`. The old name was one country's
+  civil-service exam, which is a jurisdiction fingerprint and means nothing to any other reader.
+
 ## [2.5.1] - 2026-12-22
 
 _Commit on 2026-12-22 — document what a reader can ask for once the skills are installed, and
@@ -324,7 +354,8 @@ Commit `3ae4f38` — initial skills.
   carries data.
 
 [Unreleased]: ../../commits/main
-[2.5.1]: ../../compare/f498034...HEAD
+[2.6.0]: ../../compare/a3c342f...HEAD
+[2.5.1]: ../../compare/f498034...a3c342f
 [2.5.0]: ../../compare/bd6143b...f498034
 [2.4.2]: ../../compare/c56a5b2...HEAD
 [2.4.1]: ../../compare/4fc7005...c56a5b2
