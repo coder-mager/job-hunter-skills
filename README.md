@@ -129,6 +129,14 @@ you can and rewrite history if the repo is yours.
 - An existing token file is not proof the write works — probe one tab-metadata read before the batch.
 - No other credentials are needed. Never put a token in these files.
 
+## Changing this repo
+
+Every patch appends an entry to `CHANGELOG.md` before it is committed: what changed, which
+files, and the rule behind it. Version bump follows the header there — adding or removing a
+skill is a MAJOR, a new gate or workflow is a MINOR, text/path/generalisation fixes are a
+PATCH. The changelog is the only place the reasoning survives, so a commit without an entry
+is an incomplete commit.
+
 ## License
 
 MIT — see `LICENSE`. The process is free to reuse; your candidate data stays yours.

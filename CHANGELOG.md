@@ -9,6 +9,15 @@ MINOR = a gate or workflow added, PATCH = text, path or generalisation fixes.
 
 ---
 
+## v2.4.1 — 2026-12-22 — the rule itself, in the README
+
+`CHANGELOG.md` was added in v2.4 but nothing told a contributor it existed, so the next patch
+would silently skip it. README gained a **Changing this repo** section: every patch appends an
+entry before commit, and the version bump rule (MAJOR = skill added/removed, MINOR = gate or
+workflow, PATCH = text/path/generalisation).
+
+---
+
 ## v2.4 — 2026-12-22 — `ats-application-coach-pro`: the delivery half
 
 The three hunter skills already told the assistant to hand off to
