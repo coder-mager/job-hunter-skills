@@ -1,6 +1,6 @@
 # Job Hunter Skills
 
-Four reusable AI-agent skills for job hunting, written to be dropped into any assistant
+Five reusable AI-agent skills for job hunting, written to be dropped into any assistant
 that supports Markdown skills (Hermes Agent, Claude Code, Cursor, Codex, Antigravity, ...):
 
 | Skill | Scope |
@@ -9,6 +9,7 @@ that supports Markdown skills (Hermes Agent, Claude Code, Cursor, Codex, Antigra
 | `skills/local-job-hunter-pro` | Local market roles for any market you configure — the skill ships with one localized market as the worked example, editable — including remote-local, with a compensation floor held in the facts file. |
 | `skills/job-tracker-sync` | The tracker layer both hunters write into: sheet layout, ID rules, dedupe, match scoring, status sync from Gmail, drift recovery. Includes runnable scripts. |
 | `skills/resume-ats-optimizer` | CV-vs-JD keyword/format audit with an honest score model and a forbidden-claims list. |
+| `skills/ats-application-coach-pro` | The delivery half: tailored `.docx` CV + 1-page cover letter, the gate battery before render, and the **Gmail draft** channel (HR email body, attachment read-back, dedupe) when a posting takes applications by email. Never sends. |
 
 They share one design rule: **the skill files contain process, never candidate data.**
 Every personal fact lives in `references/candidate-facts.md`, which you fill yourself.
@@ -25,12 +26,16 @@ and an explicit forbidden-claims list so the assistant cannot overstate your CV.
    - Hermes Agent: `~/.hermes/skills/career/` (or `AppData/Local/hermes/profiles/<profile>/skills/career/` on Windows).
    - Antigravity: `~/.gemini/config/skills/` (global) or `<project>/.agents/skills/` (project scope).
    - Claude Code / other: wherever your agent reads Markdown skills from.
-2. Copy `candidate-facts.template.md` into **each hunter skill** as `references/candidate-facts.md`.
+2. Copy `candidate-facts.template.md` into **each skill** as `references/candidate-facts.md`.
+   `ats-application-coach-pro` also needs `references/local-jargon.json` — replace the sample
+   entries with your own home jurisdiction's statutory terms, or delete the file and the
+   `check_local_jargon.py` gate.
 3. Fill it in. Every `TODO` must go. This is the only file with your personal data.
 4. Point the tracker skill at your own sheet ID, tab gids and token path (placeholders:
    `<SPREADSHEET_ID>`, `<LOCAL_GID>`, `<CPNS_GID>`, `<YOUR_TOKEN_DIR>`). The bundled
    `safe_append.py` reads them from `TRACKER_SHEET_ID` and `TRACKER_TOKEN` instead of hardcoding.
-5. Run: *"Find me project accountant roles in the UK that offer visa sponsorship."*
+5. Run: *"Find me project accountant roles in the UK that offer visa sponsorship."* then
+   *"Tailor my CV and letter for this one and draft the email to their HR."*
 
 Both hunters refuse to search while the facts file is still a template — that is intentional.
 
@@ -66,6 +71,12 @@ both skills carry a `## Tool portability` section saying exactly that.
   confirmation; never auto-marks an offer. Where a local mailbox mirror exists
   (`mailcache.py` → SQLite), inbox/sent scans become SQL instead of live API bursts.
 - **Follow-ups** — drafts only, capped at 2 per application, never auto-sent.
+- **Application delivery** — a tailored CV and a one-page letter rendered to `.docx` (+ PDF) and
+  verified (page count, widows, banned-word scan, forbidden-claim scan, home-jargon gate). When the
+  row carries an HR address the agent builds the email body and creates a **Gmail draft** with all
+  four attachments — then reads the draft back with `format="full"` and asserts the attachment set
+  is exactly equal, because a metadata read and a subset check both pass on a draft that is missing
+  the letter. Nothing is ever sent.
 - **Gap analysis** — recurring missing skills across postings → upskilling plan.
 - **Employer ATS recipes** — keyless JSON endpoint shapes (Workday CxS, Oracle Recruiting Cloud,
   Eightfold, SuccessFactors, Greenhouse/Lever/Ashby/BambooHR) plus the hosts that refuse scripted

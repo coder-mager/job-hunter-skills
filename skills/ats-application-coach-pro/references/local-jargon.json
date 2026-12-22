@@ -1,0 +1,16 @@
+{
+  "_comment": "Home-jurisdiction vocabulary gate. Copy this file, replace the entries with YOUR home country's statutory terms, and every outward-facing text (CV, letter, Gmail body, LinkedIn, screener answer) is checked that any such term carries a plain-English gloss in the same sentence. Keys are the term as it appears in text; regex is the match; gloss is the list of phrases any ONE of which satisfies the gate.",
+  "_example_removed": "The shipped file is empty on purpose — a wrong jurisdiction's vocabulary would gate clean text and let real jargon through.",
+  "PSAK": {
+    "regex": "PSAK",
+    "gloss": ["Indonesia's national accounting standards", "Indonesian GAAP", "converged with IFRS", "follows IFRS"]
+  },
+  "PPh": {
+    "regex": "\\bPPh\\s*\\d*",
+    "gloss": ["income tax", "withholding", "Indonesian"]
+  },
+  "BPJS": {
+    "regex": "BPJS",
+    "gloss": ["health insurance", "social security", "Indonesian"]
+  }
+}
