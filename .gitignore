@@ -1,6 +1,6 @@
 # Candidate data — never commit a filled copy.
-# Copy candidate-facts.template.md into each skill's references/ and fill it there;
-# skills/*/references/candidate-facts.md is ignored so `git add -A` cannot leak it.
+# The one filled copy lives at skills/ats-application-coach-pro/references/candidate-facts.md;
+# the glob below covers it (and any stray copy another skill might pick up).
 
 # Credentials
 google_token.json

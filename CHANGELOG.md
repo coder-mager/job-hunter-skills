@@ -27,6 +27,74 @@ comparison links at the bottom resolve against commit hashes rather than version
 
 _Nothing yet._
 
+## [3.0.0] - 2026-12-23
+
+_Breaking as an install: the five skills now ship as one versioned set, the run order between them is
+written down, and the contracts that join them are tested instead of assumed._
+
+The repo was five skills that referenced each other in prose only. Nothing stated the order they run
+in, nothing proved one skill's output was still readable by the next, and two numbering systems
+disagreed — the changelog said `2.7.0` while the skills said `1.0.0`, `2.2.0`, `2.2.0`, `1.10.0`, and
+`resume-ats-optimizer` had no `version:` at all. A reader could not tell which state they had
+installed, and a rename inside one skill would have broken the next one silently, with every
+per-skill self-check still green.
+
+This is MAJOR because the install shape changed: the skills are no longer independently versioned, and
+`candidate-facts.md` now has exactly one home instead of a copy per skill.
+
+### Added
+
+- `scripts/chain_selftest.py` — one synthetic posting through all five steps (discover → score →
+  check → tailor → track) with no network call, no credential and no sheet. It asserts the field names
+  `harvest_gate.gate()` returns, that `score_match.score()` still returns `pct` + five axes and
+  `fmt()` still takes a number, that `ats_coverage.coverage()` runs on the same JD text, that the CV
+  renderer refuses a placeholder template with exit 1, and that the assembled row is accepted by
+  `safe_append.plan()` at INTL width with the col V provenance intact. Its own failure mode is
+  proven: renaming `pct` to `percentage` makes it exit 1.
+- `AGENTS.md` § **The chain (what calls what)** — the five steps, what each one owns, and four rules:
+  an ungated row is `Not gated` rather than `Not Applied`, the fit score and the coverage score never
+  write each other's number, TAILOR does not decide whether to apply, and `safe_append.py` is the only
+  writer.
+- `README.md` § **The order the five skills run in** — the same chain, stated for someone installing
+  the repo rather than editing it.
+- `README.md` § **Versioning** — repo release vs skill version, and the rule that every skill is
+  stamped with the repo's release number when the repo is tagged.
+- `.github/check_versions.py` — fails when a skill's frontmatter `version:` disagrees with the newest
+  `## [x.y.z]` heading in `CHANGELOG.md`. A version rule enforced by prose drifts; this is the gate.
+
+### Changed
+
+- **One facts file.** `candidate-facts.md` lives at
+  `skills/ats-application-coach-pro/references/candidate-facts.md` only. The two hunter skills pointed
+  at three copies with a stated precedence order ("ats wins", "global wins, keep the local copy
+  identical") — a precedence rule between duplicate files is a drift generator, and it was also the
+  install step most likely to go wrong. README, `.gitignore` comments, both hunters' *Candidate
+  Profile* sections and the `AGENTS.md` ownership row now say one path.
+- **All five skills stamped `3.0.0`**, and every frontmatter normalised to the same shape
+  (`name`, `description`, `version`, `author`, `license`, `metadata.hermes.tags`/`related_skills`).
+  `resume-ats-optimizer` gained the `version`, `author`, `license`, `tags` and `related_skills` it was
+  missing.
+- `description:` in every frontmatter rewritten to the `Use when <trigger>. <behavior>.` pattern at
+  156–193 characters, down from 64–827. The description is what an agent reads when it decides
+  whether to load the skill, so an 827-character wall was the most expensive field in the repo.
+  `job-tracker-sync` also now says it owns the tab layout, column letters, ID prefixes, fit score and
+  visa gate, so a reader can see the ownership boundary from the index.
+- CI and the `AGENTS.md` pre-commit list run `chain_selftest.py` and `check_versions.py`.
+- `job-tracker-sync/SKILL.md` said the scorer's self-check had 7 cases; it has 8. Third occurrence of
+  this stale count, so it is corrected where it was still wrong.
+
+### Removed
+
+- The instruction to copy `candidate-facts.template.md` into **each skill**. `skills/*/references/candidate-facts.md`
+  stays git-ignored, so a stray copy still cannot be committed.
+
+### Fixed
+
+- `chain_selftest.py` imported skill scripts through `sys.path`, which picks whichever copy of a name
+  comes first. It now loads each script by file path — a repo whose rule is "no duplicate file names"
+  should not have a test that silently averages two same-named files.
+
+
 ## [2.7.0] - 2026-12-23
 
 _Commit on 2026-12-23 — give `resume-ats-optimizer` the script its prose was asking a human to do by eye._
@@ -448,7 +516,8 @@ Commit `3ae4f38` — initial skills.
   carries data.
 
 [Unreleased]: ../../commits/main
-[2.7.0]: ../../compare/219f5ec...HEAD
+[3.0.0]: ../../compare/18d2e39...HEAD
+[2.7.0]: ../../compare/219f5ec...18d2e39
 [2.6.1]: ../../compare/34fef4d...219f5ec
 [2.6.0]: ../../compare/a3c342f...34fef4d
 [2.5.1]: ../../compare/f498034...a3c342f

@@ -46,6 +46,7 @@ cd ../../.. && python skills/ats-application-coach-pro/scripts/check_local_jargo
 python skills/job-tracker-sync/scripts/harvest_gate_selftest.py
 python skills/job-tracker-sync/scripts/score_match.py
 python skills/resume-ats-optimizer/scripts/ats_coverage.py --selftest
+python scripts/chain_selftest.py
 
 # leak scan — the patterns live in one file, .github/check_leak.py
 python .github/check_leak.py
@@ -56,6 +57,34 @@ python .github/check_changelog.py
 
 CI runs the same list on every push and pull request (`.github/workflows/checks.yml`), so a gate
 that stops working is a red X rather than something a reviewer has to remember.
+
+## The chain (what calls what)
+
+Five skills, one path. Each step produces an artifact the next step consumes, and the step that
+owns the artifact is the step that writes it.
+
+```
+1 DISCOVER  job-tracker-sync/scripts/harvest_gate.py   → gated rows: PASS / CAUTION / BLOCKER / DEAD
+            global-job-hunter-pro or local-job-hunter-pro supplies the raw sweep
+2 SCORE     job-tracker-sync/scripts/score_match.py    → five axes, pct, col N + col V provenance
+3 CHECK     resume-ats-optimizer/scripts/ats_coverage.py → coverage %, format defects, hard blockers
+4 TAILOR    ats-application-coach-pro                  → CV .docx/.pdf, letter, Gmail draft
+5 TRACK     job-tracker-sync/scripts/safe_append.py    → rows at the bottom, read back and verified
+```
+
+Nothing skips a step, and no step re-implements another's artifact.
+
+- **Step 1 owns the verdict.** A row that has not been through `harvest_gate.py` is not a candidate,
+  and its status in the tracker is `Not gated`, not `Not Applied`.
+- **Step 2 owns the fit number; step 3 owns the coverage number.** They answer different questions
+  and never write each other's column. A role can be 96% fit and 40% keyword coverage at once.
+- **Step 4 does not decide whether to apply.** It receives a row that already passed 1–3.
+- **Step 5 is the only writer.** Whoever computed a row hands it to `safe_append.py`, which resolves
+  the header, numbers the ID and reads the write back. No skill writes cells directly.
+
+`scripts/chain_selftest.py` runs an end-to-end synthetic row through all five steps without a
+network call, a credential or a sheet. It is the check that the contracts between skills still hold
+— every other test in this repo checks one skill in isolation.
 
 ## Skill boundaries (one owner per artifact)
 
@@ -69,7 +98,7 @@ Each artifact has exactly one owner; the other skills point at it instead of res
 | The job-fit score (5 dimensions, col N) | `job-tracker-sync` `scripts/score_match.py` | the hunters state the rubric in plain words; the number comes from the script |
 | Keyword-coverage score (resume vs one JD) and the format audit | `resume-ats-optimizer` `scripts/ats_coverage.py` | never writes col N, never called a pass/fail gate |
 | `visa_gate()` and the discovery gate | `job-tracker-sync` `scripts/harvest_gate.py` | the hunters and the coach call it; they do not reimplement the vocabulary |
-| Candidate facts (`candidate-facts.md`) | `ats-application-coach-pro` (template at repo root) | the hunters read it and refuse to search while it is a template |
+| Candidate facts (`candidate-facts.md`) | `ats-application-coach-pro`, one filled copy only | the hunters read that path; no skill keeps a second copy |
 | CV/letter render and the delivery gates | `ats-application-coach-pro` | — |
 | Gmail draft creation | `ats-application-coach-pro` `templates/single_role_gmail_draft.py` | — |
 

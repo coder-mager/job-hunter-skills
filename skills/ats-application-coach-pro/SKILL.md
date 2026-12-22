@@ -1,7 +1,7 @@
 ---
 name: ats-application-coach-pro
-description: Use when tailoring a CV or cover letter to a job posting.
-version: "1.0.0"
+description: Use when tailoring a CV, cover letter or application email to a job posting. Renders the .docx/.pdf and refuses a claim the facts file forbids.
+version: "3.0.0"
 author: "job-hunter-skills"
 license: "MIT"
 metadata:
@@ -21,7 +21,8 @@ employers, job titles, skills, credentials, forbidden claims and display prefere
 
 → `references/candidate-facts.md`
 
-Copy it from `candidate-facts.template.md` at the repo root and fill it in. Read it before drafting
+Copy it once from `candidate-facts.template.md` at the repo root and fill it in here. This is the
+**only** filled copy in the repo — the two hunter skills read this same path. Read it before drafting
 or auditing. If the master CV changes, update that file — never restate candidate facts from memory.
 
 ## When to Use

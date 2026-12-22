@@ -1,7 +1,7 @@
 ---
 name: global-job-hunter-pro
-description: Mandatory live-search overseas job discovery across all seniority levels (Junior to Senior), batch ranking, strict Layer-1 JD visa-sponsorship screening (explicit green-flag keywords required, zero red flags), optional Layer-2 immigration sponsor info, Embassy & Diplomatic Mission (LES) job search in the candidate's home city using strictly individual open posting URLs, Gmail status sync, follow-ups, upskilling, LinkedIn optimization, and spreadsheet tracking across the role tracks defined in the skill, in AU, NZ, CA, UK, USA, UAE, SG, TH, PH, and all European/EEA/EFTA markets (EU/EURES and 31 national PES portals). Prioritizes direct company/embassy ATS URLs first, then official national PES, expat-friendly & major job boards.
-version: "2.2.0"
+description: Use when hunting visa-sponsored roles abroad or Embassy LES vacancies. Screens JDs for explicit sponsorship evidence, ranks candidates, and hands accepted rows to job-tracker-sync.
+version: "3.0.0"
 author: "Wira (generalized for public reuse)"
 license: "MIT"
 metadata:
@@ -29,11 +29,15 @@ An integrated workflow for discovering (strictly via **mandatory live web search
 
 ## Candidate Profile (general — read from the facts file)
 
-Do NOT hardcode candidate facts in this skill. Read the facts file of whoever is using it — in this order:
+Do NOT hardcode candidate facts in this skill. There is **one** facts file, and it belongs to
+`ats-application-coach-pro`:
 
-1. `references/candidate-facts.md` inside this skill directory — a local, git-ignored copy of `candidate-facts.template.md` at the repo root (**you must create and fill it before the first run**). It is not shipped with the repo.
-2. If you also run `ats-application-coach-pro`, `../ats-application-coach-pro/references/candidate-facts.md` wins — reconcile the two rather than maintaining duplicates.
-3. If both job-hunter skills are installed, `global-job-hunter-pro/references/candidate-facts.md` wins; keep the local copy identical.
+`../ats-application-coach-pro/references/candidate-facts.md`
+
+A skill installed on its own may instead keep `references/candidate-facts.md` inside its own
+directory. Either way it is one file, filled from `candidate-facts.template.md` at the repo root and
+git-ignored — never a second copy kept in sync by hand, because two copies of the same identity block
+drift the first time one is edited.
 
 Identity, current country and city, languages and levels, tenure, employers, skills, credentials and forbidden claims live there. Re-check at the start of every search session; update the facts file when the CV changes.
 

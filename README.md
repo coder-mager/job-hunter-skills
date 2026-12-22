@@ -50,7 +50,9 @@ Whatever path answers `render stack OK` is `<WORD_PYTHON>` in the skill referenc
    - Hermes Agent: `~/.hermes/skills/career/` (or `AppData/Local/hermes/profiles/<profile>/skills/career/` on Windows).
    - Antigravity: `~/.gemini/config/skills/` (global) or `<project>/.agents/skills/` (project scope).
    - Claude Code / other: wherever your agent reads Markdown skills from.
-2. Copy `candidate-facts.template.md` into **each skill** as `references/candidate-facts.md`.
+2. Copy `candidate-facts.template.md` once, into `ats-application-coach-pro/references/candidate-facts.md`.
+   That is the **single** copy: every other skill reads it from there and none keeps a duplicate.
+   (Two copies of the same identity block drift the first time you edit one — one file, one edit.)
    `ats-application-coach-pro` also needs:
    - `references/local-jargon.json` — replace the sample entries with your own home
      jurisdiction's statutory terms, or leave it empty and skip the `check_local_jargon.py` gate
@@ -95,6 +97,24 @@ alone is not a result.
 What it will never do, by design: invent a listing, invent an HR address, write a CV fact that
 `candidate-facts.md` §6 forbids, or submit anything. Login-walled and bot-walled portals are handed
 to you in a preview pane — you log in and submit, the agent records the outcome.
+
+### The order the five skills run in
+
+`DISCOVER → SCORE → CHECK → TAILOR → TRACK`. Each step produces the artifact the next one consumes,
+and only one skill owns each artifact:
+
+| Step | Does | Owned by |
+|---|---|---|
+| 1 Discover | fetches the posting, runs the sponsorship/open/employer gate | `job-tracker-sync/scripts/harvest_gate.py`, fed by either hunter |
+| 2 Score | five-axis fit score → col N + the col V provenance string | `job-tracker-sync/scripts/score_match.py` |
+| 3 Check | keyword coverage, format defects, hard blockers | `resume-ats-optimizer/scripts/ats_coverage.py` |
+| 4 Tailor | CV `.docx`/`.pdf`, one-page letter, Gmail draft | `ats-application-coach-pro` |
+| 5 Track | appends at the bottom of the tab and reads the write back | `job-tracker-sync/scripts/safe_append.py` |
+
+Steps 2 and 3 answer different questions and never write each other's number: a role can be 96% fit
+and 40% keyword coverage at the same time. `scripts/chain_selftest.py` exercises all five contracts
+against one synthetic row with no network, no credential and no sheet — it is the check that the
+skills still fit together, which the per-skill self-checks cannot see.
 
 First-run checklist: `candidate-facts.md` filled (every `TODO` gone), `JOBHUNT_DIR` built with the
 two bank templates plus `templates/jobhunt/`, tracker placeholders replaced, and an OAuth token
@@ -169,8 +189,9 @@ Everything else (gates, URL rules, tracker mechanics, follow-up cadence) is doma
 ## Privacy
 
 `candidate-facts.md` holds identity, contact details, employer history and salary floor.
-**No filled copy is tracked in this repo.** `skills/*/references/candidate-facts.md` is git-ignored;
-copy `candidate-facts.template.md` into each skill's `references/` yourself and fill that copy.
+**No filled copy is tracked in this repo.** There is exactly one filled copy, at
+`skills/ats-application-coach-pro/references/candidate-facts.md`, and it is git-ignored: copy
+`candidate-facts.template.md` there yourself and fill it in. The other four skills read that path.
 Commit only the template. If you forked before this rule landed, run
 `git rm --cached skills/*/references/candidate-facts.md` and treat any earlier commit as leaked:
 an address, phone number or salary floor pushed to a public repo is public forever — rotate what
@@ -190,6 +211,27 @@ you can and rewrite history if the repo is yours.
   local `.xlsx` export when the token genuinely fails, and say which failure it was.
 - An existing token file is not proof the write works — probe one tab-metadata read before the batch.
 - No other credentials are needed. Never put a token in these files.
+
+## Versioning
+
+Two numbers exist and they are not the same thing, so this is how they relate:
+
+| Number | Lives in | Means |
+|---|---|---|
+| **Repo release** `X.Y.Z` | `CHANGELOG.md` headings, git tags (`vX.Y.Z`) | the state of the whole repo at one commit. What you install. |
+| **Skill version** `X.Y.Z` | `version:` in each `SKILL.md` frontmatter | the state of that one skill's contract. Never independent of the release. |
+
+**Rule: every skill is bumped to the repo's release number when the repo is tagged.** The five skills
+ship as one set — a mixed set (`hunter 3.0.0` + `tracker 1.10.0`) tells you nothing, because the
+tracker is the skill the hunters hand rows to. One number, one tag, one installable state.
+
+`CHANGELOG.md` is the authoritative history and follows Keep a Changelog. The per-skill `version:` is
+a stamp, not a changelog: when you bump it, the entry you already owe in `CHANGELOG.md` is where the
+reasoning goes. A release with no tag is a release nobody can install at that version — `check_changelog.py`
+does not enforce the tag, so tag it when you push.
+
+`resume-ats-optimizer` is the most recent example: it went from no `version:` field to `3.0.0` when it
+gained `scripts/ats_coverage.py`.
 
 ## Changing this repo
 

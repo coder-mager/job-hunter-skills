@@ -1,9 +1,13 @@
 ---
 name: resume-ats-optimizer
-description: Optimize resumes for Applicant Tracking Systems, check ATS compatibility, and analyze keyword match
-license: MIT
+description: Use when a CV needs checking against one job description. Scores keyword coverage, flags parse-breaking format defects, separates hard blockers from the percentage.
+version: "3.0.0"
+author: "Wira (generalized for public reuse)"
+license: "MIT"
 metadata:
-  author: "Wira (generalized for public reuse)"
+  hermes:
+    tags: [career, cv, ats, keyword-coverage, resume]
+    related_skills: [ats-application-coach-pro, job-tracker-sync]
 ---
 
 # Resume ATS Optimizer

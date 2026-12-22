@@ -1,9 +1,9 @@
 ---
 name: job-tracker-sync
-description: Use when updating the INTL/LOCAL job tracker sheet.
-version: 1.10.0
+description: Use when appending, updating or reconciling rows in the INTL/LOCAL job tracker sheet. Owns tab layout, column letters, ID prefixes, fit score and visa gate.
+version: "3.0.0"
 author: "Wira (generalized for public reuse)"
-license: MIT
+license: "MIT"
 metadata:
   hermes:
     tags: [job-tracker, google-sheets, career, gmail-sync]
@@ -91,7 +91,7 @@ Inbox scan for this class: query `in:inbox` for `complete your application`, `co
 
 ## Scoring col N: use `scripts/score_match.py`, never eyeball
 
-`score_match.py` scores a JD against the CV on five axes (role / seniority / tools / qualification / language), each 0–100, mean = percent, then applies caps so a blocker can't be averaged away. Run it as a script for its 7-case self-check; import `score()`/`fmt()` when filling rows. **`score()` returns a dict — `fmt()` takes a number.** `fmt(score(jd))` raises `TypeError: '>=' not supported between instances of 'dict' and 'int'`; the axes and `pct` live in the dict, so call `fmt(r["pct"])` and read `r["axes"]` / `r["caveats"]` for the col V provenance string.
+`score_match.py` scores a JD against the CV on five axes (role / seniority / tools / qualification / language), each 0–100, mean = percent, then applies caps so a blocker can't be averaged away. Run it as a script for its 8-case self-check; import `score()`/`fmt()` when filling rows. **`score()` returns a dict — `fmt()` takes a number.** `fmt(score(jd))` raises `TypeError: '>=' not supported between instances of 'dict' and 'int'`; the axes and `pct` live in the dict, so call `fmt(r["pct"])` and read `r["axes"]` / `r["caveats"]` for the col V provenance string.
 
 Hard caps (applied after the mean): off-field title → 45; director/VP/CFO title → 72; right-to-work/citizenship/no-sponsorship gate → 35–40; mandated physical location → 55.
 
