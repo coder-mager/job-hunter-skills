@@ -70,6 +70,14 @@ visa_cases = [
     # board policy chrome is not the employer's refusal
     ("We don't take CVs or sponsor visas. A sponsor licence does not mean this role is "
      "sponsored. Finance analyst role.", "silent"),
+    # a conditional offer is an offer: the red hit sits in the same sentence as the route
+    ("You must have the right to work in the UK, or be eligible for visa sponsorship "
+     "under the Skilled Worker route.", "open"),
+    ("Candidates must have the right to work in Canada, or be willing to sponsor the "
+     "right candidate.", "open"),
+    # ...but an explicit refusal in that same sentence keeps the bar
+    ("You must have the right to work in the UK, or be eligible for sponsorship. "
+     "We will not sponsor.", "barred"),
 ]
 for text, want in visa_cases:
     got = visa_gate(text)["visa"]

@@ -65,7 +65,8 @@ BODY = [
     ("", CANDIDATE["name"]),
 ]
 
-OUT = os.path.join(os.environ.get("LETTERS_DIR", "."), "Full Name - Company Role.docx")  # no < > : Windows rejects them
+OUT_DIR = os.environ.get("LETTERS_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "_out"))
+OUT = os.path.join(OUT_DIR, "Full Name - Company Role.docx")  # no < > : Windows rejects them
 
 FONT = "Georgia"
 SIZE = 10.5
@@ -136,6 +137,7 @@ def build():
     for kind, text in BODY:
         add_para(doc, text, bullet=(kind == "b"))
 
+    os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
     doc.save(OUT)
     return OUT
 

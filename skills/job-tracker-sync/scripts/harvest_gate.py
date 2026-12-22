@@ -188,19 +188,47 @@ def strip_board_policy(txt):
     return "\n".join(l for l in txt.splitlines() if not BOARD_POLICY.search(l))
 
 
+# An offer written as a condition ("right to work, OR be eligible for sponsorship
+# under the Skilled Worker route") is an offer, not a bar. Without this, the single
+# most common UK sponsor wording was read as `barred` and the posting was dropped.
+CONDITIONAL_OFFER = re.compile(
+    r"\bor\s+(?:be\s+)?eligible(?:\s+for)?\s+(?:a\s+)?(?:visa\s+|skilled\s+worker\s+)?sponsorship"
+    r"[^.;\n]*|\bor\s+(?:be\s+)?(?:willing\s+to\s+sponsor|sponsor\s+the\s+right\s+candidate)"
+    r"[^.;\n]*", re.I)
+EXPLICIT_REFUSAL = re.compile(
+    r"no\s+(?:visa\s+)?sponsorship|unable\s+to\s+sponsor|will\s+not\s+sponsor"
+    r"|sponsorship\s+(?:is\s+)?not|does\s+not\s+qualify|not\s+eligible", re.I)
+
+
+def _sentence_at(txt, i):
+    """The sentence containing offset `i` — used to scope an offer to its own clause."""
+    a = max(txt.rfind(".", 0, i), txt.rfind(";", 0, i), txt.rfind("\n", 0, i)) + 1
+    ends = [p for p in (txt.find(".", i), txt.find(";", i), txt.find("\n", i)) if p != -1]
+    return txt[a:min(ends) if ends else len(txt)]
+
+
 def visa_gate(txt):
     """Keyword-only visa screen: `open` / `barred` / `silent`.
 
     A refusal outranks an offer in the same ad ("we will sponsor" plus "does not
-    qualify for a CoS" is a bar), so red is tested first. `silent` is NOT a pass:
-    it routes to the sponsor-register check (Layer 2) and is recorded as
+    qualify for a CoS" is a bar), so red is tested first — but a red hit whose own
+    sentence carries a conditional offer ("right to work, or be eligible for
+    sponsorship") is that offer, not a bar. `silent` is NOT a pass: it routes to the
+    sponsor-register check (Layer 2) and is recorded as
     `Not stated in advert — check register`, never as sponsorship confirmed.
     """
     body = strip_board_policy(txt)
-    red = [m.group(0) for m in RTW_RED.finditer(body)]
+    red, conditional = [], []
+    for m in RTW_RED.finditer(body):
+        sent = _sentence_at(body, m.start())
+        offer = CONDITIONAL_OFFER.search(sent)
+        if offer and not EXPLICIT_REFUSAL.search(sent):
+            conditional.append(offer.group(0).strip())
+        else:
+            red.append(m.group(0))
     if red:
         return {"visa": "barred", "red": red[:5], "green": []}
-    green = [m.group(0) for m in RTW_GREEN.finditer(body)]
+    green = [m.group(0) for m in RTW_GREEN.finditer(body)] + conditional
     if green:
         return {"visa": "open", "red": [], "green": green[:5]}
     return {"visa": "silent", "red": [], "green": []}

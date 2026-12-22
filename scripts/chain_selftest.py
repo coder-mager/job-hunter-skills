@@ -47,7 +47,18 @@ def load(name, path):
 harvest_gate = load("harvest_gate", SKILLS / "job-tracker-sync" / "scripts" / "harvest_gate.py")
 score_match = load("score_match", SKILLS / "job-tracker-sync" / "scripts" / "score_match.py")
 safe_append = load("safe_append", SKILLS / "job-tracker-sync" / "scripts" / "safe_append.py")
-ats_coverage = load("ats_coverage", SKILLS / "resume-ats-optimizer" / "scripts" / "ats_coverage.py")
+
+# Step 3 lives in `resume-ats-optimizer`, not in the tracker: one owner per artifact. An install
+# that copied only the coach is missing this file, and the chain cannot run — say so by name
+# instead of dying on a FileNotFoundError traceback.
+ATS = SKILLS / "resume-ats-optimizer" / "scripts" / "ats_coverage.py"
+if not ATS.is_file():
+    raise SystemExit(
+        f"FAIL — step 3 is absent: {ATS} not found.\n"
+        "The chain needs all five skills. `ats_coverage.py` ships in `resume-ats-optimizer` "
+        "only; copy that skill, or step 3 (CHECK) cannot run."
+    )
+ats_coverage = load("ats_coverage", ATS)
 
 # One JD, written the way a real posting writes it: a named employer, a location line the Canadian
 # boards print, an explicit sponsorship green flag, no red flag, no closing date.

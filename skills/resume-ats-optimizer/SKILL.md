@@ -1,7 +1,7 @@
 ---
 name: resume-ats-optimizer
 description: Use when a CV needs checking against one job description. Scores keyword coverage, flags parse-breaking format defects, separates hard blockers from the percentage.
-version: "3.0.0"
+version: "3.1.0"
 author: "Wira (generalized for public reuse)"
 license: "MIT"
 metadata:

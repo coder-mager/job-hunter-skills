@@ -1,7 +1,7 @@
 ---
 name: job-tracker-sync
 description: Use when appending, updating or reconciling rows in the INTL/LOCAL job tracker sheet. Owns tab layout, column letters, ID prefixes, fit score and visa gate.
-version: "3.0.0"
+version: "3.1.0"
 author: "Wira (generalized for public reuse)"
 license: "MIT"
 metadata:
@@ -91,9 +91,9 @@ Inbox scan for this class: query `in:inbox` for `complete your application`, `co
 
 ## Scoring col N: use `scripts/score_match.py`, never eyeball
 
-`score_match.py` scores a JD against the CV on five axes (role / seniority / tools / qualification / language), each 0–100, mean = percent, then applies caps so a blocker can't be averaged away. Run it as a script for its 8-case self-check; import `score()`/`fmt()` when filling rows. **`score()` returns a dict — `fmt()` takes a number.** `fmt(score(jd))` raises `TypeError: '>=' not supported between instances of 'dict' and 'int'`; the axes and `pct` live in the dict, so call `fmt(r["pct"])` and read `r["axes"]` / `r["caveats"]` for the col V provenance string.
+`score_match.py` scores a JD against the CV on five axes (role / seniority / tools / qualification / language), each 0–100, mean = percent, then applies caps so a blocker can't be averaged away. Run it as a script for its self-check; import `score()`/`fmt()` when filling rows. **`score()` returns a dict — `fmt()` takes a number.** `fmt(score(jd))` raises `TypeError: '>=' not supported between instances of 'dict' and 'int'`; the axes and `pct` live in the dict, so call `fmt(r["pct"])` and read `r["axes"]` / `r["caveats"]` for the col V provenance string. Tenure is yours to configure, not the script's to assume: `candidate_years()` reads `EXPERIENCE_YEARS`, then `total_work_experience` from `experience_years.json`; with neither set the seniority axis is judged against the JD alone and says so.
 
-Hard caps (applied after the mean): off-field title → 45; director/VP/CFO title → 72; right-to-work/citizenship/no-sponsorship gate → 35–40; mandated physical location → 55.
+Hard caps (applied after the mean): off-field title → 45; mandatory non-English language → 45; director/VP/CFO title → 72 (or `GATE - 1` if you lowered the gate); right-to-work/citizenship/no-sponsorship gate → 35–40; mandated physical location → 55.
 
 **A cap that fires on a negation trap is the scorer's bug, not a verdict — read `caveats` before writing col N.** Sponsor-aggregator pages say `no sponsorship restrictions` / `sponsorship available`, and a naive `no (visa )?sponsorship` regex reads that as a refusal and buries a sponsorable role at 35%. The script now guards the phrase with a negative lookahead, but any `rtw_blockers` hit still deserves a one-line check: `re.search(pat, jd)` on the exact matched substring and read its surroundings. If the cap came from a false hit, store the **raw mean** in col N, and put the override in col V verbatim (`Score 93% (...) - score_match.py raw capped 35% on the phrase 'no sponsorship' which here is the aggregator's line 'no sponsorship restrictions', not a refusal; override is mine and logged`). Never silently overwrite a cap and never write the capped number as if it were the truth. Language is its own axis at 15/100 when a non-English language is required (a `Languages:` label alone is enough — one Québec row read `Languages: French`), 90 when "English or French", 100 when English only.
 

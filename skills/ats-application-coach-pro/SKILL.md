@@ -1,7 +1,7 @@
 ---
 name: ats-application-coach-pro
 description: Use when tailoring a CV, cover letter or application email to a job posting. Renders the .docx/.pdf and refuses a claim the facts file forbids.
-version: "3.0.0"
+version: "3.1.0"
 author: "job-hunter-skills"
 license: "MIT"
 metadata:

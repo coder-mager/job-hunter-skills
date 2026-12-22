@@ -1,7 +1,7 @@
 ---
 name: local-job-hunter-pro
 description: Use when hunting jobs in the candidate's own country. Screens for active postings, verified URLs and the pay floor, ranks candidates, then hands accepted rows to job-tracker-sync.
-version: "3.0.0"
+version: "3.1.0"
 author: "Wira (generalized for public reuse)"
 license: "MIT"
 metadata:
