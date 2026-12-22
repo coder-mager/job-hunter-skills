@@ -15,6 +15,13 @@ skills/*/references/candidate-facts.md
 cv_content.json
 experience_years.json
 
+# Rendered deliverables — a filled CV or letter in the tree is a personal document
+# one `git add -A` away from being public. Both renderers default to a `_out/`
+# subfolder inside the skill dir, which this keeps untracked.
+*.docx
+*.pdf
+_out/
+
 # Tracker exports with real application data
 *.csv
 *.xlsx

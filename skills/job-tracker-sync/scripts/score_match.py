@@ -11,13 +11,49 @@ Usage:
     r = score(title, jd_text, has_jd=True)
     r["pct"]  # 0-100, or None when there is nothing to score
 """
+import json
+import os
 import re
 
 # ---------------------------------------------------------------------------
-# Candidate profile, derived from your CV
+# Candidate profile — process only, no candidate facts
 # ---------------------------------------------------------------------------
+
+
+def candidate_years():
+    """Tenure for the seniority band, read from config, never hardcoded.
+
+    Order: `EXPERIENCE_YEARS` env, then `total_work_experience` in
+    `<JOBHUNT_DIR|CWD>/experience_years.json`. Returns None when the candidate
+    has not filled the tenure bank — the seniority axis then reports the JD's
+    own band instead of inventing a comparison against a number that is not ours.
+    """
+    raw = os.environ.get("EXPERIENCE_YEARS", "").strip()
+    if raw:
+        try:
+            return float(raw)
+        except ValueError:
+            raise SystemExit(f"EXPERIENCE_YEARS={raw!r} is not a number")
+    for root in (os.environ.get("JOBHUNT_DIR"), os.getcwd()):
+        if not root:
+            continue
+        path = os.path.join(root, "experience_years.json")
+        if os.path.isfile(path):
+            try:
+                with open(path, encoding="utf8") as f:
+                    return float(json.load(f).get("total_work_experience") or 0) or None
+            except (OSError, ValueError):
+                return None
+    return None
+
+
+YEARS = candidate_years()
+
+# The one gate this scorer’s caps are measured against. `harvest_gate.MIN_SCORE_PCT`
+# reads the same variable; a cap that sits above it never blocks anything.
+GATE = float(os.environ.get("TRACKER_MIN_SCORE", "80"))
+
 PROFILE = {
-    "years": 11,
     "role_family": [
         "project accountant", "project accounting", "cost control", "cost accountant",
         "cost controller", "finance operations", "financial analyst", "accountant",
@@ -104,11 +140,15 @@ def axis_seniority(title, jd):
     if yrs is not None:
         if yrs <= 2:
             return 70, f"needs {yrs}+ yrs (over-qualified)"
-        if 3 <= yrs <= 8:
-            return 100, f"needs {yrs}+ yrs (fits 11)"
-        if 9 <= yrs <= 12:
-            return 90, f"needs {yrs}+ yrs (fits 11)"
-        return 55, f"needs {yrs}+ yrs (above 11)"
+        if YEARS is None:
+            # No filled tenure bank: the band is judged against the JD alone.
+            # Never against a number this repo does not own.
+            return 90, f"needs {yrs}+ yrs (candidate tenure not configured)"
+        if yrs <= YEARS:
+            return 100, f"needs {yrs}+ yrs (fits {YEARS:g})"
+        if yrs <= YEARS + 2:
+            return 90, f"needs {yrs}+ yrs (fits {YEARS:g})"
+        return 55, f"needs {yrs}+ yrs (above {YEARS:g})"
     if re.search(r"(entry.level|graduate|intern|trainee|apprentice)", t):
         return 60, "entry/graduate role"
     return 75, "seniority not stated"
@@ -155,17 +195,23 @@ def axis_language(title, jd):
     return 80, f"{bad[0]} appears only in soft/chrome context"
 
 
-def apply_caps(pct, title, jd):
+def apply_caps(pct, title, jd, axes=None):
     """A blocker must not be averaged away. Returns (pct, cap_reason)."""
     t = jd.lower()
     tl = (title or "").lower()
+    # A mandatory foreign language is a blocker, not one weak axis out of five:
+    # 100/75/70/90/15 averages to exactly 70 and clears any gate at or below 70.
+    if axes and axes.get("language", (100,))[0] <= 15:
+        return min(pct, 45), f"mandatory non-English language ({axes['language'][1]})"
     if _has(tl, PROFILE["off_family"]) and not re.search(
             r"(project|cost|management|financial|general ledger|payroll)\s+(accountant|controller)", tl):
         return min(pct, 45), f"off-field title ({_has(tl, PROFILE['off_family'])[0]})"
     # Director/VP/CFO is a stretch from mid-level project accounting — good
-    # language and tools scores must not average a 30/100 seniority up to 80.
+    # language and tools scores must not average a 30/100 seniority up to the gate.
+    # 72 at the default 80 gate; pinned under whatever gate is configured.
     if re.search(r"\b(director|vice president|vp|head of|cfo|chief)\b", tl):
-        return min(pct, 72), "seniority below target (director/VP/CFO)"
+        cap = min(72.0, GATE - 1)
+        return min(pct, cap), f"seniority below target (director/VP/CFO, capped {cap:g})"
     for pat, cap in PROFILE["rtw_blockers"]:
         if re.search(pat, t):
             return min(pct, cap), f"right-to-work gate ({re.search(pat, t).group(0)})"
@@ -205,7 +251,7 @@ def score(title, jd, has_jd=True):
     else:
         pct = sum(v[0] for v in axes.values()) / len(axes)
         why = []
-    pct, cap = apply_caps(pct, title, jd)
+    pct, cap = apply_caps(pct, title, jd, axes)
     if cap:
         why.append(cap)
     return {
@@ -219,7 +265,8 @@ def score(title, jd, has_jd=True):
 
 
 if __name__ == "__main__":
-    # runnable check: (title, jd, must_be_high) — must_be_high = expect >= 80
+    # runnable check: (title, jd, must_pass) — must_pass = expect >= the gate below
+    GATE = float(os.environ.get("TRACKER_MIN_SCORE", "80"))
     cases = [
         ("Project Accountant",
          "5+ years project accounting, advanced Excel, cost control. English.", True),
@@ -239,14 +286,32 @@ if __name__ == "__main__":
         ("Payroll Manager",
          "Payroll and benefits. Employer holds a sponsor licence. "
          "Advert reads: no sponsorship restrictions. 5 years payroll, Excel.", True),
+        # a director/VP title is a stretch — the cap must sit under the gate
+        ("Finance Director",
+         "Finance director. 5 years accounting, Excel, English.", False),
     ]
     bad = 0
-    for title, jd, want_high in cases:
+    for title, jd, want_pass in cases:
         r = score(title, jd)
-        got_high = r["pct"] >= 80
+        got_pass = r["pct"] >= GATE
         print(f"{title[:24]:26} {r['pct']:5.1f}% {r['label'][:32]:34} "
-              f"{'OK' if got_high == want_high else 'FAIL'} {r['caveats'][:1]}")
-        if got_high != want_high:
+              f"{'OK' if got_pass == want_pass else 'FAIL'} {r['caveats'][:1]}")
+        if got_pass != want_pass:
             bad += 1
-    assert bad == 0, f"{bad} scorer cases failed"
-    print(f"scorer self-check OK — {len(cases)} cases, {bad} failures")
+
+    # The language cap must hold at ANY gate, not only at 80. Congress case: five axes
+    # 100/75/70/90/15 mean to exactly 70 — a mandatory-French posting that clears a 70 gate.
+    fr = score("Accounting Technician", "Languages: French. Bookkeeping, Excel.")
+    if fr["pct"] >= 70:
+        print(f"FAIL mandatory language averaged to {fr['pct']}% — clears a 70 gate")
+        bad += 1
+
+    # Tenure is config, never a literal in this file. The needle is assembled so this
+    # check does not match its own source line.
+    needle = "fits " + "11|above " + "11"
+    if re.search(needle, open(__file__, encoding="utf8").read()):
+        print("FAIL a candidate tenure literal is still hardcoded in this file")
+        bad += 1
+
+    assert bad == 0, f"{bad} scorer case(s) failed"
+    print(f"scorer self-check OK — {len(cases) + 2} cases, {bad} failures (gate {GATE:g})")

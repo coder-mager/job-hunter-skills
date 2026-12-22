@@ -15,7 +15,10 @@ from docx.enum.text import WD_TAB_ALIGNMENT
 from docx.shared import Inches, Pt
 
 FONT = "Georgia"
-OUT = os.path.join(os.environ.get("CV_OUT_DIR", "."), "Full Name_CV_Company Role.docx")  # no < > : Windows rejects them
+# Default to a git-ignored subfolder: writing into the skill dir puts a filled CV
+# one `git add -A` away from a public commit. `CV_OUT_DIR` overrides it.
+OUT_DIR = os.environ.get("CV_OUT_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "_out"))
+OUT = os.path.join(OUT_DIR, "Full Name_CV_Company Role.docx")  # no < > : Windows rejects them
 
 # ------------------------------------------------------------------- DATA block
 NAME = "<FULL NAME, UPPERCASE>"
@@ -148,6 +151,7 @@ def build():
     for left, right in EDUCATION:
         tabbed(doc, left, right, after=1)
 
+    os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
     doc.save(OUT)
     return OUT
 
@@ -165,21 +169,28 @@ def dump(path):
 def verify(path):
     with zipfile.ZipFile(path) as zf:
         xml = zf.read("word/document.xml").decode("utf8")
-    # Strip only real XML tags. Replacing `<[^>]+>` would also eat the literal
-    # placeholders (`<FULL NAME>`), so the placeholder scan could never fire.
+    # Only real XML tags are stripped: replacing `<[^>]+>` would also eat the literal
+    # template placeholders (`<Company>`), so the placeholder scan could never fire.
     runtext = " ".join(re.findall(r"<w:t(?: [^>]*)?>(.*?)</w:t>", xml, re.S))
-    text = html.unescape(runtext)
-    flat = " ".join(text.split()).lower()
+    runtext = html.unescape(runtext)
+    flat = " ".join(runtext.split()).lower()
+    banned_hits = [b for b in BANNED if b in flat]
+    job_id_leak = "job-" in flat
+    left = re.findall(r"\[[^\]]*\]|<[^>]{2,}>", runtext)
+    words = len(runtext.split())
     print("saved", path, os.path.getsize(path), "bytes")
-    print("banned hits", [b for b in BANNED if b in flat])
-    print("job-id leak", "job-" in flat)
-    left = re.findall(r"\[[^\]]*\]|<[^>]{2,}>", text)
+    print("banned hits", banned_hits)
+    print("job-id leak", job_id_leak)
     print("placeholders", left)
-    words = len(text.split())
     print("docx words", words, "(one-page budget ~460-470)")
+    if banned_hits:
+        print("FIX BEFORE DELIVERY — banned word in a CV: a recruiter reads it as filler")
+    if job_id_leak:
+        print("FIX BEFORE DELIVERY — a Job ID leaked into the CV")
     if left:
         print("FIX BEFORE DELIVERY — unfilled template placeholders")
-    return left
+    # A gate that prints a defect and exits 0 is not a gate.
+    return bool(banned_hits or job_id_leak or left)
 
 
 if __name__ == "__main__":

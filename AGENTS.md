@@ -10,7 +10,7 @@ read `README.md`. For the why behind a change, read `CHANGELOG.md`.
    token, an OAuth client secret, `.env`, an export `.csv`/`.xlsx` — all git-ignored, all
    forbidden in a commit. If one lands: `git rm --cached`, then treat it as public forever.
 2. **No personal identifiers.** Names, phone numbers, emails, machine-specific paths
-   (`C:\Python3xx\...`), profile directories, and one country's tax/statutory acronyms (unexplained
+   (a drive-letter interpreter path), profile directories, and one country's tax/statutory acronyms (unexplained
    jurisdiction vocabulary) do not belong in reference text. Use `<WORD_PYTHON>`, `<TOKEN_DIR>`,
    `<CV_PDF>`, `<CERTIFICATE_PDF>`, `<LETTERS_DIR>`, `<SKILLS_DIR>`, `<SPREADSHEET_ID>`.
    A gate that only works for one jurisdiction is a leak, not a feature.
@@ -45,14 +45,18 @@ cd skills/ats-application-coach-pro/templates && python -m jobhunt.provenance &&
 cd ../../.. && python skills/ats-application-coach-pro/scripts/check_local_jargon_selftest.py
 python skills/job-tracker-sync/scripts/harvest_gate_selftest.py
 python skills/job-tracker-sync/scripts/score_match.py
+python skills/job-tracker-sync/scripts/canonical_values.py
+python skills/job-tracker-sync/scripts/safe_append.py --selfcheck
 python skills/resume-ats-optimizer/scripts/ats_coverage.py --selftest
 python scripts/chain_selftest.py
 
 # leak scan — the patterns live in one file, .github/check_leak.py
+python .github/check_leak.py --selftest
 python .github/check_leak.py
 
-# changelog shape
+# changelog shape + skill versions agree with the newest release
 python .github/check_changelog.py
+python .github/check_versions.py
 ```
 
 CI runs the same list on every push and pull request (`.github/workflows/checks.yml`), so a gate

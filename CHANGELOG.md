@@ -27,6 +27,71 @@ comparison links at the bottom resolve against commit hashes rather than version
 
 _Nothing yet._
 
+## [3.1.0] - 2026-12-23
+
+Commit `fix/gate-honesty-3.1.0` — seven gates that printed a defect but returned success, or
+returned a verdict the advert did not support. Each one was reproduced against the repo on
+`f970d7b` before the fix; each fix now carries the case that reproduces it.
+
+### Changed
+
+- `score_match.py` — tenure is configuration, not a constant. `PROFILE["years"] = 11` was the
+  author's own number baked into a public scorer, and `axis_seniority` printed `(fits 11)` /
+  `(above 11)` in the caveat text a user would read. `candidate_years()` now reads
+  `EXPERIENCE_YEARS`, then `total_work_experience` from `experience_years.json` (the template
+  `jobhunt.bank` already ships), and returns `None` when neither exists — in which case the
+  seniority band is judged against the JD alone and labelled "candidate tenure not configured"
+  rather than against a number this repo does not own.
+- `score_match.py` — the cap that enforces the gate is now measured against the gate.
+  `TRACKER_MIN_SCORE` is read once as `GATE`; the director/VP/CFO cap is `min(72, GATE - 1)` so
+  it cannot sit above a gate the user lowered, and the self-check reads `GATE` too instead of
+  hardcoded `80`.
+- `harvest_gate.py` — `visa_gate` reads a conditional offer as an offer. The most common UK
+  sponsor wording, "must have the right to work in the UK, or be eligible for visa sponsorship
+  under the Skilled Worker route", matched `RTW_RED` and was returned `barred`; the posting was
+  dropped. A red hit whose own sentence carries `CONDITIONAL_OFFER` — and no `EXPLICIT_REFUSAL`
+  — is now `open`. A refusal still outranks the offer it sits beside.
+- `scripts/chain_selftest.py` — step 3 names its missing file. `ats_coverage.py` ships only in
+  `resume-ats-optimizer`, so an install that copied the four tracker-adjacent skills died on a
+  `FileNotFoundError` traceback instead of saying which skill was absent.
+- `.github/workflows/checks.yml` — the CI job now runs `canonical_values.py`,
+  `safe_append.py --selfcheck`, `check_versions.py` and `check_leak.py --selftest`. Four gates
+  existed in the repo and never ran on a push; `check_versions.py` in particular is the only
+  thing that keeps a `SKILL.md` frontmatter version equal to the newest changelog heading.
+
+### Fixed
+
+- `score_match.py` — a mandatory foreign language is a blocker, not one weak axis out of five.
+  `'Project Accountant'` + `'Fluent French required'` scored `81.0% High` with
+  `axes['language'] = 15` and an empty caveat list: 100/75/70/90/15 mean to exactly 70, so the
+  posting cleared a 70 gate on the strength of four axes and lost a fifth. `apply_caps` now
+  takes `axes` and caps at 45 when the language axis is at or below 15, the same treatment the
+  right-to-work bar already had.
+- `templates/cv_render.py` — `verify()` returned `left` (the placeholder list only), so a CV
+  carrying `spearhead`, `leverage`, `seamless` and a `JOB-042` leak printed all three warnings
+  and exited 0. It now returns `bool(banned_hits or job_id_leak or left)`, the shape
+  `cover_letter_render.py` already used.
+- `.github/check_leak.py` — the Windows patterns never matched. The escape was doubled inside a
+  raw string, so the compiled regex required a literal backslash pair and matched no real path:
+  a drive-letter interpreter path, both slash styles of the author's home directory, and a
+  `Users/<name>` path all scanned clean, while only the unix home pattern was caught — half the
+  gate was dead. Replaced with drive-agnostic `[A-Za-z]:[\\/]+Python[0-9]*[\\/]*` and
+  `[A-Za-z]:[\\/]+Users[\\/]+[A-Za-z0-9_.-]+`, plus `--selftest` with ten probes so the gate
+  fails loudly if the escapes are ever doubled again. Fork-specific identifiers can be added
+  through the `LEAK_PATTERNS` environment variable without editing the file.
+- `templates/{cv_render,cover_letter_render}.py` and `.gitignore` — a rendered CV or letter
+  defaulted to the current directory, which is inside the skill, and `.gitignore` tracked no
+  `*.docx` or `*.pdf`. A filled CV was one `git add -A` from a public commit. Both renderers
+  default to `<skill>/templates/_out/` now (`CV_OUT_DIR` / `LETTERS_DIR` still override), the
+  directory is created, and `*.docx`, `*.pdf` and `_out/` are ignored.
+- `harvest_gate_selftest.py` — three cases for the conditional offer: a UK Skilled Worker
+  "or be eligible" line reads `open`, a Canadian "or be willing to sponsor the right candidate"
+  reads `open`, and the same sentence followed by "We will not sponsor." stays `barred`.
+- `AGENTS.md` and `skills/global-job-hunter-pro/references/sponsor-board-extraction.md` — the
+  examples of a machine-specific path were themselves machine-specific (a drive-letter
+  interpreter path, a drive-letter temp directory). Rewritten as `<WORD_PYTHON>` and
+  `<DRIVE>/...`, which is also what the rule says to do.
+
 ## [3.0.0] - 2026-12-23
 
 _Breaking as an install: the five skills now ship as one versioned set, the run order between them is
@@ -516,6 +581,7 @@ Commit `3ae4f38` — initial skills.
   carries data.
 
 [Unreleased]: ../../commits/main
+[3.1.0]: ../../compare/f970d7b...HEAD
 [3.0.0]: ../../compare/18d2e39...HEAD
 [2.7.0]: ../../compare/219f5ec...18d2e39
 [2.6.1]: ../../compare/34fef4d...219f5ec

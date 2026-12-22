@@ -47,6 +47,8 @@ jobs:
           python skills/ats-application-coach-pro/scripts/check_local_jargon_selftest.py
           python skills/job-tracker-sync/scripts/harvest_gate_selftest.py
           python skills/job-tracker-sync/scripts/score_match.py
+          python skills/job-tracker-sync/scripts/canonical_values.py
+          python skills/job-tracker-sync/scripts/safe_append.py --selfcheck
           python skills/resume-ats-optimizer/scripts/ats_coverage.py --selftest
           python scripts/chain_selftest.py
 
@@ -59,7 +61,12 @@ jobs:
           if python cover_letter_render.py; then echo "letter passed an unfilled template"; exit 1; fi
 
       - name: Leak scan (personal identifiers and machine paths)
-        run: python .github/check_leak.py
+        run: |
+          python .github/check_leak.py --selftest
+          python .github/check_leak.py
 
       - name: Changelog shape
         run: python .github/check_changelog.py
+
+      - name: Skill versions match the changelog
+        run: python .github/check_versions.py

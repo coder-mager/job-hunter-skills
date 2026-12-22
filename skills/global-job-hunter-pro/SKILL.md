@@ -1,7 +1,7 @@
 ---
 name: global-job-hunter-pro
 description: Use when hunting visa-sponsored roles abroad or Embassy LES vacancies. Screens JDs for explicit sponsorship evidence, ranks candidates, and hands accepted rows to job-tracker-sync.
-version: "3.0.0"
+version: "3.1.0"
 author: "Wira (generalized for public reuse)"
 license: "MIT"
 metadata:
