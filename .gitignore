@@ -11,6 +11,10 @@ client_secret*.json
 
 skills/*/references/candidate-facts.md
 
+# A filled fact bank holds candidate data — templates only, never the real files.
+cv_content.json
+experience_years.json
+
 # Tracker exports with real application data
 *.csv
 *.xlsx

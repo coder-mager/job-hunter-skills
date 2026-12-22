@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gate a rendered cover letter PDF before it ships.
 
-Run:  C:/Python314/python.exe scripts/verify_cover_letter.py letter.pdf "<date>" "<company>" "Dear Hiring Manager,"
+Run:  <WORD_PYTHON> scripts/verify_cover_letter.py letter.pdf "<date>" "<company>" "Dear Hiring Manager,"
 
 Why this exists: a per-job build() that loops over BODY calling
 add_para(..., bullet=(kind == "b")) renders the template's ("", DATE) /

@@ -1,0 +1,78 @@
+{
+  "_comment": "Claim bank: the ONLY place the letter generator is allowed to take a factual bullet from. Copy this file to <JOBHUNT_DIR>/cv_content.json and replace every placeholder with a line you can point to in your master CV. A bullet typed from memory here becomes a claim in a letter, so the rule is: if the CV does not prove it, it does not go in this file.",
+
+  "header": {
+    "name": "<FULL NAME>",
+    "contact_line": "<City, Country> | <phone> | <email> | <portfolio URL>"
+  },
+
+  "summary_variants": {
+    "_comment": "One 2-3 line summary per role track; the letter generator picks the one matching the advert. Keys are yours to rename.",
+    "<track-a>": "<2-3 lines: the advert's headline responsibility, proved with the strongest verified numbers in this file.>",
+    "<track-b>": "<2-3 lines for the second track.>",
+    "default": "<2-3 lines used when no track matches.>"
+  },
+
+  "role_clusters": {
+    "_comment": "Title families an employer would post for the same work. Used for search vocabulary and for pivoting the CV's SKILLS labels onto the advert's words.",
+    "<track-a>": ["<Title A1>", "<Title A2>", "<Title A3>"],
+    "<track-b>": ["<Title B1>", "<Title B2>"]
+  },
+
+  "experience": [
+    {
+      "_comment": "One entry per employer, newest first. Dates as YYYY-MM so tenure is computable, never as a rounded phrase.",
+      "company": "<Employer 1>",
+      "location": "<City, Country>",
+      "title": "<Job title as held — never the advertised one>",
+      "dates": "<YYYY-MM> - present",
+      "bullets": [
+        {
+          "text": "Prepared <duty> for <scope>, covering <verified number> <unit>.",
+          "tags": ["<track-a>", "<skill-tag>"]
+        },
+        {
+          "text": "Reconciled <scope> monthly and cleared <verified number> items within <verified deadline>.",
+          "tags": ["<track-a>"]
+        }
+      ],
+      "skills": ["<Tool used daily>", "<Tool used daily>"]
+    },
+    {
+      "company": "<Employer 2>",
+      "location": "<City, Country>",
+      "title": "<Job title as held>",
+      "dates": "<YYYY-MM> - <YYYY-MM>",
+      "bullets": [
+        {
+          "text": "<Duty in plain words with the one number that proves its size>.",
+          "tags": ["<track-b>"]
+        }
+      ],
+      "skills": ["<Tool used daily>"]
+    }
+  ],
+
+  "skill_groups": [
+    {
+      "_comment": "Compact `Category: item, item` lines. The label is the first ATS match, so rename it to the advert's vocabulary when the posting sits outside your discipline.",
+      "name": "<Category as the advert words it>",
+      "tags": ["<track-a>"],
+      "text": "<Category>: <item>, <item>, <item>"
+    },
+    {
+      "name": "<Second category>",
+      "tags": ["<track-a>"],
+      "text": "<Category>: <item>, <item>"
+    }
+  ],
+
+  "languages": "<Language> — <level> — <evidence, e.g. test score and year>",
+  "education": [
+    "<Degree> — <Institution> — <YYYY>",
+    "<Certification, marked 'certified only, never used in production' when that is true>"
+  ],
+
+  "relocation_line": "<Open to relocate to <Target City/Country> | Passport valid | <work-rights line>",
+  "availability_note": "<The one-line availability statement used under the contact block. Keep it factual: what you can actually start, where you actually are.>"
+}

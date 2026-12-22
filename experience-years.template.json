@@ -1,0 +1,18 @@
+{
+  "_comment": "Tenure bank: the only numbers a letter may state for years of experience. Compute each figure from the dates in the experience bank — never round, never blend. Copy to <JOBHUNT_DIR>/experience_years.json and fill.",
+  "_rule": "Two counts must never be merged. If you hold 9 years in a specialism and 11 years in the field, both numbers are written, in that order, in both the letter and the CV. 'Eleven years in <specialism>' is the single most common inflation a recruiter catches.",
+
+  "as_of": "<YYYY-MM>",
+  "total_work_experience": 0.0,
+  "total_work_months": 0,
+  "total_work_whole": 0,
+
+  "skills": {
+    "<specialism-a>": 0.0,
+    "<specialism-b>": 0.0
+  },
+  "skills_whole": {
+    "<specialism-a>": 0,
+    "<specialism-b>": 0
+  }
+}

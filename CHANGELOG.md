@@ -27,6 +27,56 @@ comparison links at the bottom resolve against commit hashes rather than version
 
 _Nothing yet._
 
+## [2.5.0] - 2026-12-22
+
+_Commit on 2026-12-22 — ship the fact bank the letter gate imports, and strip the author's setup
+out of the files._
+
+The `ats-application-coach-pro` references import `jobhunt.provenance.check` and read
+`cv_content.json` / `experience_years.json`, but neither the module nor a template for the banks
+was in the tree. A public reader following the skill hit `ModuleNotFoundError` and had no way to
+know what a valid bank looks like; the only copies that existed were the author's own, which must
+never ship. Same for the interpreter paths and the country-specific vocabulary: they described one
+machine and one jurisdiction, and a wrong jurisdiction's vocabulary gates clean text while letting
+real jargon through.
+
+### Added
+
+- `cv-content.template.json` — the claim bank shape: header, summary variants, role clusters,
+  experience bullets with tags, skill-group lines, education, availability. Every field is a
+  placeholder; the rule at the top is that a bullet goes in only if the master CV proves it.
+- `experience-years.template.json` — the tenure bank, with the rule that two counts (specialism
+  vs field) are written as they are and never blended.
+- `skills/ats-application-coach-pro/templates/jobhunt/` — the package the letter generator
+  imports: `provenance.py` (a numeric claim must exist in the bank, or the letter does not build),
+  `bank.py` (bullets resolved by unique substring, tenure looked up by key, `SystemExit` on 0 or
+  >1 hits), and `__init__.py` explaining where to copy it.
+- `scripts/check_local_jargon_selftest.py` — four cases: empty vocabulary exits 2, unglossed term
+  exits 1, glossed term exits 0, and repo docs are not scanned as outward text.
+- `.gitignore` entries for `cv_content.json` and `experience_years.json`, so a filled bank cannot
+  be added by `git add -A`.
+
+### Changed
+
+- `scripts/check_local_jargon.py` exits **2** when the vocabulary is empty instead of reporting a
+  clean scan. An empty vocabulary gates nothing, so a 0 that reads like a pass is worse than an
+  error. `CHANGELOG.md`, `README.md` and `LICENSE` are skipped: a gate that flags its own docs is
+  unusable.
+- `references/local-jargon.json` ships **empty** (`_empty_by_design`), with the entry shape
+  documented. It previously carried three national tax/social-security acronyms, which is a
+  jurisdiction fingerprint and not a general example.
+- Interpreter paths generalised to `<WORD_PYTHON>`, the token path to `<TOKEN_DIR>/google_token.json`.
+  References to the country-specific gate (`check_indonesia_jargon.py`, `indonesian-jargon.md`)
+  pointed at files that no longer exist; they now name `check_local_jargon.py` and
+  `local-jargon.json`.
+- README install step now says how to build `JOBHUNT_DIR`: copy the two templates, copy
+  `templates/jobhunt/` into it, or the letter step cannot import the gate.
+
+### Fixed
+
+- `bank.py` self-check counted 12 assertions while running 6, so a failure could not change the
+  printed ratio. It now collects named cases and reports the count it actually ran.
+
 ## [2.4.2] - 2026-12-22
 
 Commit on 2026-12-22 — repository housekeeping: one changelog format, one commit-message convention.
@@ -74,7 +124,7 @@ shipped. A public reader following the handoff hit a dead reference and lost the
 application-delivery path: tailoring, rendering, and the Gmail draft channel.
 
 Smoke-tested before commit: all 8 `.py` files compile; `check_local_jargon.py` exits 1 on an
-unglossed `PSAK` and 0 on the glossed sentence; `single_role_gmail_draft.py` dry run prints the
+unglossed `XYZ` and 0 on the glossed sentence (see `scripts/check_local_jargon_selftest.py`); `single_role_gmail_draft.py` dry run prints the
 four attachments and exits 0.
 
 ### Added
@@ -102,7 +152,7 @@ four attachments and exits 0.
   - `scripts/` — `verify_cover_letter.py`, `check_forbidden_claims.py`, `last_line_words.py`,
     `docx_to_pdf.py`, `page_count.ps1`, `check_local_jargon.py`, and
     `references/local-jargon.json` (vocabulary file, sample entries).
-- `scripts/check_indonesia_jargon.py` was **generalised, not copied**: `check_local_jargon.py`
+- `scripts/check_local_jargon.py` (from the private predecessor's country-specific gate) was **generalised, not copied**:
   reads the vocabulary from `local-jargon.json`, so the same gate works for any home
   jurisdiction instead of hardcoding one country's tax acronyms.
 
@@ -248,6 +298,7 @@ Commit `3ae4f38` — initial skills.
   carries data.
 
 [Unreleased]: ../../commits/main
+[2.5.0]: ../../compare/bd6143b...HEAD
 [2.4.2]: ../../compare/c56a5b2...HEAD
 [2.4.1]: ../../compare/4fc7005...c56a5b2
 [2.4.0]: ../../compare/62f811e...4fc7005

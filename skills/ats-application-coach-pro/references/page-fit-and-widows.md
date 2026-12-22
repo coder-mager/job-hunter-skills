@@ -7,14 +7,14 @@ Page count is the gate; word count is not. Measure by rendering, never by estima
 | Tool | Interpreter | What it gives |
 |---|---|---|
 | `scripts/page_count.ps1 -Docx <abs> -Pdf <abs>` | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File '<abs path>'` | Word's own `pages=` and `words=`, plus the PDF export |
-| `scripts/docx_to_pdf.py <name>` | `C:/Python314/python.exe` | PDF export with fresh `Dispatch` + retry, no `Visible` set |
-| `scripts/last_line_words.py <pdf>` | `C:/Python314/python.exe` | last-line word count per block — the widow authority |
-| `scripts/check_indonesia_jargon.py <path>` | `C:/Python314/python.exe` | jargon gate (see `indonesian-jargon.md`) |
+| `scripts/docx_to_pdf.py <name>` | `<WORD_PYTHON>` | PDF export with fresh `Dispatch` + retry, no `Visible` set |
+| `scripts/last_line_words.py <pdf>` | `<WORD_PYTHON>` | last-line word count per block — the widow authority |
+| `scripts/check_local_jargon.py <path>` | `<WORD_PYTHON>` | jargon gate (see `local-jargon.json`) |
 
-`pymupdf` is not in the Hermes venv; always `C:/Python314/python.exe` for it, and invoke scripts by
+`pymupdf` is not in the Hermes venv; always `<WORD_PYTHON>` for it, and invoke scripts by
 absolute path (the venv python mangles `$HOME`-relative paths into `C:\c\Users\...`).
 
-**Probe `C:/Python314/python.exe` before splitting the pipeline across interpreters.** When it imports
+**Probe `<WORD_PYTHON>` before splitting the pipeline across interpreters.** When it imports
 `docx`, `win32com.client` and `pymupdf` in one probe, one interpreter renders, exports, page-counts and
 tail-scans — no cross-interpreter handoff, no `PYTHONPATH` leakage. A ~20-line local script that does
 `Dispatch` → `Open(abspath, ReadOnly=True)` → `ComputeStatistics(2)` → `SaveAs(FileFormat=17)` →

@@ -28,6 +28,9 @@ CONFIG = os.environ.get(
     os.path.join(HERE, "..", "references", "local-jargon.json"),
 )
 SKIP_DIRS = {".git", "__pycache__", "node_modules", "cache", "BACKUPS"}
+# Repo documents, not outward application text: a vocabulary that matches its own docs would
+# flag every term it exists to gate.
+SKIP_FILES = {"CHANGELOG.md", "README.md", "LICENSE"}
 TEXT_EXT = {".txt", ".md", ".json", ".py"}
 DOC_EXT = {".docx", ".pdf"}
 
@@ -68,11 +71,15 @@ def scan_text(text, label, rules):
 def walk(targets):
     for target in targets:
         if os.path.isfile(target):
+            if os.path.basename(target) in SKIP_FILES:
+                continue
             yield target
             continue
         for root, dirs, files in os.walk(target):
             dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
             for f in files:
+                if f in SKIP_FILES:
+                    continue
                 if os.path.splitext(f)[1].lower() in TEXT_EXT | DOC_EXT:
                     yield os.path.join(root, f)
 
@@ -85,6 +92,10 @@ def main(argv):
         print(f"no vocabulary at {CONFIG} — set LOCAL_JARGON or create the file")
         return 2
     rules = load_rules(CONFIG)
+    if not rules:
+        print(f"vocabulary at {CONFIG} is empty — no term to gate, so this run proves nothing.")
+        print("Add your home jurisdiction's terms (see the _example_shape key) or delete the gate.")
+        return 2
     found = []
     scanned = 0
     for path in walk(argv[1:]):

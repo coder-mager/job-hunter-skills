@@ -10,12 +10,12 @@ off-tracker postings.
 
 | Stage | Interpreter | Why |
 |---|---|---|
-| Render letter / CV `.docx`, export PDF | `C:\Python314\python.exe` | python-docx and Word COM live there |
-| Create Gmail draft | `python` (Hermes venv) | `googleapiclient` + `profiles/personal/google_token.json` live there |
+| Render letter / CV `.docx`, export PDF | `<WORD_PYTHON>` | python-docx and Word COM live there |
+| Create Gmail draft | `python` (the agent's own interpreter) | `googleapiclient` + `<TOKEN_DIR>/google_token.json` live there |
 
 A single script that does both will fail with `ModuleNotFoundError` on one side. Keep the
 render step in its own file and the draft step in its own file, or import lazily inside `--go`.
-Never pip-install into Python314 to "fix" this — the split is the setup.
+Never pip-install into <WORD_PYTHON> to "fix" this — the split is the setup.
 
 ## Pipeline
 
@@ -61,7 +61,7 @@ Writing rules that keep it from reading like a template:
   Do not reflow them into marketing prose — the original duty wording is the evidence.
 - The gap paragraph is a list of plain statements (`I do not have …` / `I have no …`), each
   drawn from a requirement the JD actually names. State the counterpart fact where it helps
-  ("my payroll is Indonesian statutory payroll for 900+ workers"), never a hedge.
+  ("my payroll is <your country's> statutory payroll for <N> workers"), never a hedge.
 - Never say the certificate/qualification exists if it does not. Qualification gaps are the
   most common rejection cause; naming them costs one line and buys credibility.
 - **For task-list adverts, count the tasks in the opening sentence.** "Your posting lists eight

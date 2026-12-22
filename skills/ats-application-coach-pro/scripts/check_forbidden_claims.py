@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Scan a finished cover letter / CV for claims the candidate cannot make.
 
-Usage: C:/Python314/python.exe check_forbidden_claims.py <letter.docx|letter.pdf>
+Usage: <WORD_PYTHON> check_forbidden_claims.py <letter.docx|letter.pdf>
 Exit 1 on a hard violation, 0 with warnings otherwise.
 
 HARD FAILS (credential or platform claims references/candidate-facts.md forbids):

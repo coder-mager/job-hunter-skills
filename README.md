@@ -27,9 +27,14 @@ and an explicit forbidden-claims list so the assistant cannot overstate your CV.
    - Antigravity: `~/.gemini/config/skills/` (global) or `<project>/.agents/skills/` (project scope).
    - Claude Code / other: wherever your agent reads Markdown skills from.
 2. Copy `candidate-facts.template.md` into **each skill** as `references/candidate-facts.md`.
-   `ats-application-coach-pro` also needs `references/local-jargon.json` — replace the sample
-   entries with your own home jurisdiction's statutory terms, or delete the file and the
-   `check_local_jargon.py` gate.
+   `ats-application-coach-pro` also needs:
+   - `references/local-jargon.json` — replace the sample entries with your own home
+     jurisdiction's statutory terms, or leave it empty and skip the `check_local_jargon.py` gate
+     (an empty vocabulary exits 2: it gates nothing, so it does not pretend to pass).
+   - a `JOBHUNT_DIR` folder holding `cv_content.json` and `experience_years.json` — start from
+     `cv-content.template.json` and `experience-years.template.json` at the repo root, and copy
+     `skills/ats-application-coach-pro/templates/jobhunt/` into it so the letter generator can
+     `from jobhunt.provenance import check` and `from jobhunt.bank import Bank`.
 3. Fill it in. Every `TODO` must go. This is the only file with your personal data.
 4. Point the tracker skill at your own sheet ID, tab gids and token path (placeholders:
    `<SPREADSHEET_ID>`, `<LOCAL_GID>`, `<CPNS_GID>`, `<YOUR_TOKEN_DIR>`). The bundled
