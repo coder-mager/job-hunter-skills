@@ -8,7 +8,7 @@ that supports Markdown skills (Hermes Agent, Claude Code, Cursor, Codex, Antigra
 | `skills/global-job-hunter-pro` | Overseas roles with visa sponsorship + Embassy / Diplomatic Mission (LES) vacancies. 30+ markets, EURES + national PES portals, sponsor-register verification, keyless sponsor-board scrapers. |
 | `skills/local-job-hunter-pro` | Local market roles for any market you configure — the skill ships with one localized market as the worked example, editable — including remote-local, with a compensation floor held in the facts file. |
 | `skills/job-tracker-sync` | The tracker layer both hunters write into: sheet layout, ID rules, dedupe, match scoring, status sync from Gmail, drift recovery. Includes runnable scripts. |
-| `skills/resume-ats-optimizer` | CV-vs-JD keyword/format audit with an honest score model and a forbidden-claims list. |
+| `skills/resume-ats-optimizer` | CV-vs-JD keyword/format audit with an honest score model: `scripts/ats_coverage.py` computes coverage, flags missing/thin keywords, lists parse-breaking format defects and separates hard blockers from percentages. Never writes the tracker's fit score. |
 | `skills/ats-application-coach-pro` | The delivery half: tailored `.docx` CV + 1-page cover letter, the gate battery before render, and the **Gmail draft** channel (HR email body, attachment read-back, dedupe) when a posting takes applications by email. Never sends. |
 
 They share one design rule: **the skill files contain process, never candidate data.**

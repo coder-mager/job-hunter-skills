@@ -45,6 +45,7 @@ cd skills/ats-application-coach-pro/templates && python -m jobhunt.provenance &&
 cd ../../.. && python skills/ats-application-coach-pro/scripts/check_local_jargon_selftest.py
 python skills/job-tracker-sync/scripts/harvest_gate_selftest.py
 python skills/job-tracker-sync/scripts/score_match.py
+python skills/resume-ats-optimizer/scripts/ats_coverage.py --selftest
 
 # leak scan — the patterns live in one file, .github/check_leak.py
 python .github/check_leak.py
@@ -66,7 +67,7 @@ Each artifact has exactly one owner; the other skills point at it instead of res
 |---|---|---|
 | Tracker tab layout, column letters, ID prefixes (`LOC-`/`JOB-`), routing rule | `job-tracker-sync` | link to `job-tracker-sync`, never restate a column letter |
 | The job-fit score (5 dimensions, col N) | `job-tracker-sync` `scripts/score_match.py` | the hunters state the rubric in plain words; the number comes from the script |
-| Keyword-coverage score (resume vs one JD) | `resume-ats-optimizer` | never writes col N, never called a pass/fail gate |
+| Keyword-coverage score (resume vs one JD) and the format audit | `resume-ats-optimizer` `scripts/ats_coverage.py` | never writes col N, never called a pass/fail gate |
 | `visa_gate()` and the discovery gate | `job-tracker-sync` `scripts/harvest_gate.py` | the hunters and the coach call it; they do not reimplement the vocabulary |
 | Candidate facts (`candidate-facts.md`) | `ats-application-coach-pro` (template at repo root) | the hunters read it and refuse to search while it is a template |
 | CV/letter render and the delivery gates | `ats-application-coach-pro` | — |

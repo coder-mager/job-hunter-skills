@@ -27,6 +27,42 @@ comparison links at the bottom resolve against commit hashes rather than version
 
 _Nothing yet._
 
+## [2.7.0] - 2026-12-23
+
+_Commit on 2026-12-23 — give `resume-ats-optimizer` the script its prose was asking a human to do by eye._
+
+The skill told the reader to compute `Keywords Matched / Total × 100` and audit the format. Both are
+mechanical, and both are where a hand-written report quietly goes wrong: `financial reporting` counts
+as a hit for `reporting`, `account` counts inside `accounting`, and a hyphenated `Power-BI` is missed
+by a naive substring search. Coverage is now computed, and the audit is a real check.
+
+### Added
+
+- `skills/resume-ats-optimizer/scripts/ats_coverage.py` — word-boundary keyword coverage with hyphen
+  and slash tolerance, `missing`/`thin` split, mechanical format defects (tables, text boxes, text in
+  header/footer, multi-column sections), a text-layer check, and hard blockers (mandatory credential,
+  citizenship/clearance, non-English fluency) reported separately from the percentage. `--json` for
+  machine use, `--selftest` with 10 cases.
+- The script refuses unusable input with exit `2` rather than a number: a missing file, a resume that
+  is not `.docx`/`.pdf`, a PDF with no text layer (a scan would score as an empty resume), a `.docx`
+  with almost no body text, or an empty keyword list (which scores every resume 0% and 100% at once).
+
+### Changed
+
+- `resume-ats-optimizer/SKILL.md` Step 3 — states that the score is computed by the script, that the
+  keyword list is built from the JD and never auto-extracted (auto-extraction produces nouns, so every
+  "missing" is a guess), and documents the exit codes and the format-defect list.
+- `AGENTS.md` — ownership table now names the script as the owner of the coverage score and format
+  audit; the pre-commit list runs its self-check.
+- CI — runs `ats_coverage.py --selftest` with the other self-checks.
+- `README.md` skills table — describes what the script actually does.
+
+### Fixed
+
+- `ats_coverage.py` imported `fitz`, which emits `FutureWarning` on PyMuPDF ≥ 1.24; it now prefers
+  `pymupdf` and falls back to `fitz`, and the short-file failure no longer calls a `.docx` a scanned
+  image.
+
 ## [2.6.1] - 2026-12-23
 
 _Commit on 2026-12-23 — stop the five skills from describing the same artifact twice, and make every
@@ -412,7 +448,8 @@ Commit `3ae4f38` — initial skills.
   carries data.
 
 [Unreleased]: ../../commits/main
-[2.6.1]: ../../compare/34fef4d...HEAD
+[2.7.0]: ../../compare/219f5ec...HEAD
+[2.6.1]: ../../compare/34fef4d...219f5ec
 [2.6.0]: ../../compare/a3c342f...34fef4d
 [2.5.1]: ../../compare/f498034...a3c342f
 [2.5.0]: ../../compare/bd6143b...f498034

@@ -100,6 +100,30 @@ For each keyword in job description:
 Match Score = (Keywords Matched / Total Required Keywords) × 100
 ```
 
+**Compute it, do not eyeball it:** `scripts/ats_coverage.py` does the counting, the format audit and
+the blocker scan deterministically. Keyword matching is where a human report goes wrong — write
+followed by "financial reporting" is a real hit, "account" inside "accounting" is a false one, and a
+hyphenated `Power-BI` must count as `power bi`.
+
+```bash
+python scripts/ats_coverage.py --resume CV.pdf --jd jd.txt --keywords kw.txt   # human report
+python scripts/ats_coverage.py --resume CV.docx --jd jd.txt --keywords kw.txt --json
+python scripts/ats_coverage.py --selftest                                     # 10 cases
+```
+
+The keyword list is **an input you build from the JD, never extracted automatically**: an
+auto-extracted list is nouns the JD mentions, so every "missing" keyword it reports is a guess and
+the percentage is arithmetic on a guess. One term per line, `#` for comments.
+
+Exit codes: `0` report produced, `2` unusable input — a missing file, a non-`.docx`/`.pdf` resume, a
+PDF whose pages have no text layer (a scan scores as an empty resume), a `.docx` with almost no
+body text (content sits in tables or boxes), or an empty keyword list (which would score every
+resume 0% and every resume 100%). A script that reported `0%` in those cases would be inventing a
+finding; it refuses instead.
+
+The report also lists **format defects** the parser can see mechanically: tables, text boxes, text
+in the header/footer, a multi-column section.
+
 **This is a keyword-coverage score, not the job-fit score.** Coverage answers "would this JD's
 search terms find my resume"; fit answers "is this a job I should apply to". The fit score (the
 5-dimension rubric, col N in the tracker) belongs to `job-tracker-sync` and is computed by

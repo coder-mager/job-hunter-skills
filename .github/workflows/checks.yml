@@ -47,6 +47,7 @@ jobs:
           python skills/ats-application-coach-pro/scripts/check_local_jargon_selftest.py
           python skills/job-tracker-sync/scripts/harvest_gate_selftest.py
           python skills/job-tracker-sync/scripts/score_match.py
+          python skills/resume-ats-optimizer/scripts/ats_coverage.py --selftest
 
       - name: Templates build and refuse when unfilled
         run: |
