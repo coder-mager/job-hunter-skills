@@ -135,7 +135,35 @@ Every patch appends an entry to `CHANGELOG.md` before it is committed: what chan
 files, and the rule behind it. Version bump follows the header there — adding or removing a
 skill is a MAJOR, a new gate or workflow is a MINOR, text/path/generalisation fixes are a
 PATCH. The changelog is the only place the reasoning survives, so a commit without an entry
-is an incomplete commit.
+is an incomplete commit. The file follows Keep a Changelog 1.1.0: `[Unreleased]` on top, one
+`## [x.y.z] - YYYY-MM-DD` heading per release, and `Added` / `Changed` / `Deprecated` /
+`Removed` / `Fixed` / `Security` inside each release — omit a category that is empty.
+
+### Commit messages
+
+The subject line is conventional-commit style, imperative mood, one line, under 72 characters:
+
+```
+<type>(<optional scope>): <what changed, in plain words>
+```
+
+Types: `feat` (new skill, gate, script or capability), `fix` (a defect the user or a gate
+saw), `docs` (README, CHANGELOG prose, references), `refactor` (same behaviour, cleaner
+code), `test` (selftests and fixtures), `chore` (paths, ignore rules, housekeeping).
+
+```
+feat(harvest_gate): add a named-employer blocker to the pre-apply gate
+fix(letter): stop the letter PDF from attaching while still unwritten
+docs: standardise the changelog on Keep a Changelog
+```
+
+A bare `update` or `fix` is not a message: it names the effort, not the change, and it is the
+one line a future `git log` reader has to work from. The version number and the reasoning stay
+in the changelog body, not in the subject — a subject carrying `v2.4.2` duplicates what the
+changelog already says and goes stale the moment the number moves.
+
+Body: only when the *why* is not obvious from the subject. Wrap at 72, blank line after the
+subject, and reference the changelog section rather than repeating it.
 
 ## License
 

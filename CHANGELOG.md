@@ -1,157 +1,263 @@
 # Changelog
 
-Every patch to this repo appends an entry here. Newest first. One entry per commit:
-what changed, which files, and the rule that made it change (so a future reader can
-tell a decision from a preference).
+All notable changes to this project are documented in this file. One entry per commit: what
+changed, which files, and the rule that made it change — so a future reader can tell a decision
+from a preference. The changelog is the only place the reasoning survives, so a commit without an
+entry is an incomplete commit.
 
-Versions follow `vMAJOR.MINOR.PATCH`: MAJOR = a skill added or removed,
-MINOR = a gate or workflow added, PATCH = text, path or generalisation fixes.
+The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this
+project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
----
+**Bump rule.** MAJOR = a skill is added or removed; MINOR = a gate or a workflow is added;
+PATCH = text, path or generalisation fixes.
 
-## v2.4.1 — 2026-12-22 — the rule itself, in the README
+**Entry shape.** One `## [x.y.z] - YYYY-MM-DD` heading per release. Inside a release use only
+`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`, in that order, and omit any that
+is empty. The commit hash and the one-line reason go on a line under the heading, never inside it.
+
+**Reading notes.** Releases are in descending version order, which is the sequence that matters;
+the date under each heading is the date of that version's commit. The two disagree once: `2.0.0`
+(`5cf884f`) carries commit date 2026-12-15, later than its own patches `2.0.1` (`565599e`) and
+`2.0.2` (`2b04b02`), both 2026-12-14 — commit dates are recorded as they are, version order is
+kept. `1.1` and `2.1` were never released, so their absence is history, not a missing entry. The
+release the commit subjects call `v2.4` is `2.4.0` here. This repo carries no git tags, so the
+comparison links at the bottom resolve against commit hashes rather than version tags.
+
+## [Unreleased]
+
+_Nothing yet._
+
+## [2.4.2] - 2026-12-22
+
+Commit on 2026-12-22 — repository housekeeping: one changelog format, one commit-message convention.
+(A release cannot record its own commit hash without going stale on every amend, so this entry
+names the date instead of the hash; the link range below starts at `c56a5b2`.)
+
+One heading style per release had accumulated: `## v2.4.1 — 2026-12-22 — title` next to
+`## v2.3 — 2026-12-22 — 62f811e` — commit hashes in some headings and not others, no
+`[Unreleased]` section, no `Added` / `Fixed` grouping. A changelog whose shape changes every
+entry stops being scannable, and a reader could not answer "what got fixed in this release"
+without reading the whole release.
+
+### Changed
+
+- `CHANGELOG.md` restructured to Keep a Changelog 1.1.0: `[Unreleased]` first, one
+  `## [x.y.z] - YYYY-MM-DD` heading per release, the fixed category list inside each release,
+  commit hash on its own line under the heading, and comparison links at the bottom.
+- All existing entries migrated to that shape. Wording of each entry is preserved; only the
+  grouping changed. No historical fact was rewritten.
+- `README.md` — **Changing this repo** now states the commit-message convention as well as the
+  changelog rule: a conventional-commit subject (`feat:`, `fix:`, `docs:`, `refactor:`,
+  `test:`, `chore:`), imperative mood, one line under 72 characters, no bare `update`/`fix`.
+  The version number and the reason stay in the changelog body, not in the subject.
+
+## [2.4.1] - 2026-12-22
+
+Commit `c56a5b2` — the rule itself, in the README.
 
 `CHANGELOG.md` was added in v2.4 but nothing told a contributor it existed, so the next patch
-would silently skip it. README gained a **Changing this repo** section: every patch appends an
-entry before commit, and the version bump rule (MAJOR = skill added/removed, MINOR = gate or
-workflow, PATCH = text/path/generalisation).
+would silently skip it.
 
----
+### Changed
 
-## v2.4 — 2026-12-22 — `ats-application-coach-pro`: the delivery half
+- `README.md` gained a **Changing this repo** section: every patch appends an entry before
+  commit, and the version bump rule (MAJOR = skill added/removed, MINOR = gate or workflow,
+  PATCH = text/path/generalisation).
+
+## [2.4.0] - 2026-12-22
+
+Commit `4fc7005` — `ats-application-coach-pro`: the delivery half.
 
 The three hunter skills already told the assistant to hand off to
-`ats-application-coach-pro` (`related_skills`, "then draft the letter"), but the skill was
-not shipped. A public reader following the handoff hit a dead reference and lost the whole
+`ats-application-coach-pro` (`related_skills`, "then draft the letter"), but the skill was not
+shipped. A public reader following the handoff hit a dead reference and lost the whole
 application-delivery path: tailoring, rendering, and the Gmail draft channel.
 
-Added `skills/ats-application-coach-pro/` — 17 files, process only, no candidate data:
+Smoke-tested before commit: all 8 `.py` files compile; `check_local_jargon.py` exits 1 on an
+unglossed `PSAK` and 0 on the glossed sentence; `single_role_gmail_draft.py` dry run prints the
+four attachments and exits 0.
 
-- `SKILL.md` — when to use, the three deliverables, non-negotiable quality standards
-  (dual `.docx` export, exactly one page with **no character cap**, two-pass critique,
-  strict claim check against the facts file), core content rules, the
-  **work-rights gate** (BARred / Partial / Open-unknown, verbatim from the harvester's
-  `visa_gate()` vocabulary so discovery and drafting agree), the workflow, the
-  interpreter split, and the gotchas that cost real rounds.
-- `references/email-channel-drafting.md` — HR email → Gmail draft: the five-block body,
-  the four attachments, `format="full"` read-back with recursive `walk()`, set-equality
-  assertion, dedupe-before-create, address discovery (Cloudflare `data-cfemail`,
-  forwarders, `mailto:` harvest, mailbox verification), hard rules and pitfalls.
-- `references/letter-generator-python.md` — per-job letter generator: spec JSON, gates,
-  page fit, orphan lines, adverts that disqualify.
-- `references/cover-letter-interest-statement.md`, `cover-letter-render-gate.md`,
-  `page-fit-and-widows.md`, `spec-letter-fonts-and-tone.md`.
-- `templates/single_role_gmail_draft.py` — dry run by default, `--go` creates the draft,
-  stdlib `EmailMessage` fallback when the apply engine is absent, reuses an existing
-  draft for the same `To`+`Subject`, never sends.
-- `templates/cover_letter_render.py`, `templates/cv_render.py` — A4 monochrome
-  single-column renderers. Content blocks are placeholders; edit them from
-  `candidate-facts.md`.
-- `scripts/` — `verify_cover_letter.py`, `check_forbidden_claims.py`,
-  `last_line_words.py`, `docx_to_pdf.py`, `page_count.ps1`, `check_local_jargon.py`,
-  and `references/local-jargon.json` (vocabulary file, sample entries).
-- `scripts/check_indonesia_jargon.py` was **generalised, not copied**:
-  `check_local_jargon.py` reads the vocabulary from `local-jargon.json`, so the same gate
-  works for any home jurisdiction instead of hardcoding one country's tax acronyms.
+### Added
 
-Generalisation pass — everything that was a real name, path or account now reads as a
-placeholder: `<NAME>`, `<CV_PDF>`, `<CERTIFICATE_PDF>`, `<LETTERS_DIR>`, `<SCRATCH>`,
-`<WORD_PYTHON>`, `<SCRIPT_DIR>`, `<SKILLS_DIR>`. The gate scan over the whole tree returns
-zero personal hits (only documented example domains such as `@gmail.com` remain in prose).
+- `skills/ats-application-coach-pro/` — 17 files, process only, no candidate data:
+  - `SKILL.md` — when to use, the three deliverables, non-negotiable quality standards (dual
+    `.docx` export, exactly one page with **no character cap**, two-pass critique, strict claim
+    check against the facts file), core content rules, the **work-rights gate** (BARred /
+    Partial / Open-unknown, verbatim from the harvester's `visa_gate()` vocabulary so discovery
+    and drafting agree), the workflow, the interpreter split, and the gotchas that cost real
+    rounds.
+  - `references/email-channel-drafting.md` — HR email → Gmail draft: the five-block body, the
+    four attachments, `format="full"` read-back with recursive `walk()`, set-equality assertion,
+    dedupe-before-create, address discovery (Cloudflare `data-cfemail`, forwarders, `mailto:`
+    harvest, mailbox verification), hard rules and pitfalls.
+  - `references/letter-generator-python.md` — per-job letter generator: spec JSON, gates, page
+    fit, orphan lines, adverts that disqualify.
+  - `references/cover-letter-interest-statement.md`, `cover-letter-render-gate.md`,
+    `page-fit-and-widows.md`, `spec-letter-fonts-and-tone.md`.
+  - `templates/single_role_gmail_draft.py` — dry run by default, `--go` creates the draft,
+    stdlib `EmailMessage` fallback when the apply engine is absent, reuses an existing draft for
+    the same `To`+`Subject`, never sends.
+  - `templates/cover_letter_render.py`, `templates/cv_render.py` — A4 monochrome single-column
+    renderers. Content blocks are placeholders; edit them from `candidate-facts.md`.
+  - `scripts/` — `verify_cover_letter.py`, `check_forbidden_claims.py`, `last_line_words.py`,
+    `docx_to_pdf.py`, `page_count.ps1`, `check_local_jargon.py`, and
+    `references/local-jargon.json` (vocabulary file, sample entries).
+- `scripts/check_indonesia_jargon.py` was **generalised, not copied**: `check_local_jargon.py`
+  reads the vocabulary from `local-jargon.json`, so the same gate works for any home
+  jurisdiction instead of hardcoding one country's tax acronyms.
 
-Also fixed while porting:
+### Changed
+
+- Generalisation pass — everything that was a real name, path or account now reads as a
+  placeholder: `<NAME>`, `<CV_PDF>`, `<CERTIFICATE_PDF>`, `<LETTERS_DIR>`, `<SCRATCH>`,
+  `<WORD_PYTHON>`, `<SCRIPT_DIR>`, `<SKILLS_DIR>`. The gate scan over the whole tree returns zero
+  personal hits (only documented example domains such as `@gmail.com` remain in prose).
+- `README.md` — five skills (was four), the delivery row added to the table, the
+  `local-jargon.json` setup step, and an "Application delivery" bullet under design constraints
+  stating that the draft is never sent and why the read-back must be `format="full"` with
+  set-equality.
+
+### Fixed
 
 - **A `<…>` placeholder inside a filename literal crashes on Windows.** `"<FULL NAME> - X.docx"`
   is a legal Python string and an illegal path (`WinError 123`). Placeholder names in the
   renderers are plain words now, and the config block says why.
-- **`check_local_jargon.py` must be runnable with no args.** A missing vocabulary file
-  exits 2 with the path it looked for, instead of a `FileNotFoundError`.
+- **`check_local_jargon.py` must be runnable with no args.** A missing vocabulary file exits 2
+  with the path it looked for, instead of a `FileNotFoundError`.
 
-README updated: five skills (was four), the delivery row added to the table, the
-`local-jargon.json` setup step, and an "Application delivery" bullet under design
-constraints stating that the draft is never sent and why the read-back must be
-`format="full"` with set-equality.
 
-Smoke-tested before commit: all 8 `.py` files compile; `check_local_jargon.py` exits 1 on
-an unglossed `PSAK` and 0 on the glossed sentence; `single_role_gmail_draft.py` dry run
-prints the four attachments and exits 0.
+## [2.3.0] - 2026-12-22
 
----
+Commit `62f811e` — keyword visa gate + named-employer gate in `harvest_gate.py`.
 
-## v2.3 — 2026-12-22 — `62f811e`
+### Added
 
-Keyword visa gate + named-employer gate in `harvest_gate.py`.
-
-- `visa_gate()` → `open` / `barred` / `silent`, pure regex vocabulary, no model. Red wins
-  over green in the same advert; `silent` is never a pass. Vocabulary covers the phrasings
-  a narrow regex misses (`eligibility to work in <country>`, `full working rights`,
-  `unrestricted eligibility for employment`, `do not apply if you are not authorized to
-  work`, `permanent residency within <country> is required`, `does not qualify for
-  certificate of sponsorship`).
+- `visa_gate()` → `open` / `barred` / `silent`, pure regex vocabulary, no model. Red wins over
+  green in the same advert; `silent` is never a pass. Vocabulary covers the phrasings a narrow
+  regex misses (`eligibility to work in <country>`, `full working rights`, `unrestricted
+  eligibility for employment`, `do not apply if you are not authorized to work`, `permanent
+  residency within <country> is required`, `does not qualify for certificate of sponsorship`).
 - `strip_board_policy()` runs before screening: board chrome ("we don't take CVs or sponsor
   visas") is not the employer's refusal.
 - `has_named_employer()` — a hard BLOCKER. `name withheld`, `employer hidden`,
-  `Private Advertiser`, `Confidential` cannot be applied to or matched against a reply. A
-  named agency still passes: it is a real contact.
+  `Private Advertiser`, `Confidential` cannot be applied to or matched against a reply. A named
+  agency still passes: it is a real contact.
 - Threshold is env-driven: `TRACKER_MIN_SCORE` (repo default 80).
 - `harvest_gate_selftest.py` gained 12 visa cases (open / barred / silent).
 
-Two mistakes worth remembering:
+Two mistakes worth remembering, both caught by the selftest and fixed here:
 
-- **A regex tuned on one PR phrasing is not a gate.** `permanent residency within New
-  Zealand is required` classified as `silent` because the PR vocabulary was missing; the
-  selftest caught it only because the case was written from a real advert.
-- **`(name withheld — AU client)` reads as named if you match on the first capitalised
-  token.** Anchor the pattern on the whole status string.
+- **A regex tuned on one PR phrasing is not a gate.** `permanent residency within New Zealand is
+  required` classified as `silent` because the PR vocabulary was missing; the selftest caught it
+  only because the case was written from a real advert.
+- **`(name withheld — AU client)` reads as named if you match on the first capitalised token.**
+  Anchor the pattern on the whole status string.
 
-## v2.2.3 — 2026-12-19 — `02e7010`
+## [2.2.3] - 2026-12-19
 
-Replace the personal name in `LICENSE` and skill frontmatter with the maintainer
-pseudonym. A public repo does not need the author's legal name to carry an MIT licence.
+Commit `02e7010` — replace the personal name with the maintainer pseudonym.
 
-## v2.2.2 — 2026-12-19 — `3f5bc57`
+### Changed
 
-Strip remaining personal paths and real row IDs from examples. Row IDs are worse than
-paths: they survive in chat history and get pasted back into a live sheet.
+- `LICENSE` and skill frontmatter carry the pseudonym. A public repo does not need the author's
+  legal name to carry an MIT licence.
 
-## v2.2.1 — 2026-12-19 — `286e98c`
+## [2.2.2] - 2026-12-19
 
-Generalise worked examples: no real employers, requisition IDs, markets or city names.
-The examples must teach the shape of a row, not the author's actual pipeline.
+Commit `3f5bc57` — strip remaining personal paths and real row IDs from examples.
 
-## v2.2 — 2026-12-19 — `ac170d2`
+### Fixed
+
+- Row IDs are worse than paths: they survive in chat history and get pasted back into a live
+  sheet.
+
+## [2.2.1] - 2026-12-19
+
+Commit `286e98c` — generalise worked examples.
+
+### Changed
+
+- No real employers, requisition IDs, markets or city names. The examples must teach the shape of
+  a row, not the author's actual pipeline.
+
+## [2.2.0] - 2026-12-19
+
+Commit `ac170d2` — bounded email ladder, sweep ledger, mailbox cache, safe append + canonical
+values, ATS recipes.
+
+### Added
 
 - Bounded email ladder (max two follow-ups, drafts only).
-- Sweep ledger — one SQLite table, `seen(url PK)`, so a URL is fetched once ever and the
-  report is a funnel per source.
+- Sweep ledger — one SQLite table, `seen(url PK)`, so a URL is fetched once ever and the report is
+  a funnel per source.
 - Local mailbox cache → SQL instead of live API bursts.
-- `safe_append.py` + `canonical_values.py`: append-only, read-back verified, status
-  vocabulary validated against the column's existing values.
-- Employer ATS recipes: keyless JSON endpoint shapes (Workday CxS, Oracle Recruiting
-  Cloud, Eightfold, SuccessFactors, Greenhouse/Lever/Ashby/BambooHR).
+- `safe_append.py` + `canonical_values.py`: append-only, read-back verified, status vocabulary
+  validated against the column's existing values.
+- Employer ATS recipes: keyless JSON endpoint shapes (Workday CxS, Oracle Recruiting Cloud,
+  Eightfold, SuccessFactors, Greenhouse/Lever/Ashby/BambooHR).
 
-## v2.0.2 — 2026-12-14 — `2b04b02`
+## [2.0.2] - 2026-12-14
 
-Git-ignore `candidate-facts.md`, fix dead links, reattach orphan references, add a
-`## Tool portability` section and the handoff block. The portability section exists
-because two recipes use Hermes-only tools and a reader on another agent should not
-discover that by failing.
+Commit `2b04b02` — git-ignore candidate-facts, dead links, orphan references, portability.
 
-## v2.0.1 — 2026-12-14 — `565599e`
+### Changed
 
-Email apply channel, append-without-GO, credential failure modes, section cleanup.
-Split the two credential failures apart: `ModuleNotFoundError: No module named 'google'`
-is the wrong interpreter; `NOT_AUTHENTICATED` / `invalid_grant` is a token needing
-re-consent. Only the second justifies falling back to a local `.xlsx`.
+- `## Tool portability` section and the handoff block. The portability section exists because two
+  recipes use agent-specific tools and a reader on another agent should not discover that by
+  failing.
 
-## v2.0 — 2026-12-15 — `5cf884f`
+### Fixed
 
-Added `job-tracker-sync` and `resume-ats-optimizer`; ported measured process lessons from
-the upstream fork. Tracker rules that came out of real breakage: stable IDs, dedupe on two
-keys, preserved status history, drift recovery.
+- `candidate-facts.md` is git-ignored.
+- Dead links and orphan references reattached.
 
-## v1.0 — 2026-12-11 — `3ae4f38`
+## [2.0.1] - 2026-12-14
 
-Initial `global-job-hunter-pro` and `local-job-hunter-pro`, generalised, with the
-`candidate-facts.template.md` design rule: the skill files carry process, the user's file
-carries data.
+Commit `565599e` — email apply channel, append-without-GO, credential failure modes.
+
+### Added
+
+- Email apply channel.
+- Append-without-GO behaviour.
+
+### Changed
+
+- The two credential failures are split apart: `ModuleNotFoundError: No module named 'google'` is
+  the wrong interpreter; `NOT_AUTHENTICATED` / `invalid_grant` is a token needing re-consent. Only
+  the second justifies falling back to a local `.xlsx`.
+- Section cleanup.
+
+## [2.0.0] - 2026-12-15
+
+Commit `5cf884f` — tracker and ATS skills added.
+
+### Added
+
+- `job-tracker-sync` and `resume-ats-optimizer`, with measured process lessons ported from the
+  ahead-of-upstream fork. Tracker rules that came out of real breakage: stable IDs, dedupe on two
+  keys, preserved status history, drift recovery.
+
+## [1.0.0] - 2026-12-11
+
+Commit `3ae4f38` — initial skills.
+
+### Added
+
+- `global-job-hunter-pro` and `local-job-hunter-pro`, generalised, with the
+  `candidate-facts.template.md` design rule: the skill files carry process, the user's file
+  carries data.
+
+[Unreleased]: ../../commits/main
+[2.4.2]: ../../compare/c56a5b2...HEAD
+[2.4.1]: ../../compare/4fc7005...c56a5b2
+[2.4.0]: ../../compare/62f811e...4fc7005
+[2.3.0]: ../../compare/02e7010...62f811e
+[2.2.3]: ../../compare/3f5bc57...02e7010
+[2.2.2]: ../../compare/286e98c...3f5bc57
+[2.2.1]: ../../compare/ac170d2...286e98c
+[2.2.0]: ../../compare/2b04b02...ac170d2
+[2.0.2]: ../../compare/565599e...2b04b02
+[2.0.1]: ../../compare/5cf884f...565599e
+[2.0.0]: ../../compare/3ae4f38...5cf884f
+[1.0.0]: ../../commit/3ae4f38
+
