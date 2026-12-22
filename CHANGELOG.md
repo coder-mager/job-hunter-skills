@@ -27,6 +27,32 @@ comparison links at the bottom resolve against commit hashes rather than version
 
 _Nothing yet._
 
+## [2.5.1] - 2026-12-22
+
+_Commit on 2026-12-22 — document what a reader can ask for once the skills are installed, and
+give agents a rules file._
+
+The install section explained how to copy the files but not what the user gets; the capability
+list lived only inside each `SKILL.md`, which a prospective reader has no reason to open. And the
+repo's own constraints (no candidate data, changelog mandatory, conventional commits, gates must
+be able to fail) were spread across README prose, so an agent asked to patch this repo could break
+all four without reading that far.
+
+### Added
+
+- README `## What you can ask for after install` — a request-to-result table in the order an
+  application moves (discovery, screening, scoring, sweeping, inbox sync, tailoring, Gmail draft,
+  gap analysis, follow-ups), plus the never-list and a first-run checklist.
+- `AGENTS.md` — hard rules for agents working on the repo: no candidate data, no personal
+  identifiers or machine paths, changelog before commit, conventional subjects, gates that cannot
+  fail must not report success, no fabrication, drafts only, nothing hardcoded to one machine. Plus
+  the pre-commit check list and the shape of a new skill.
+
+### Changed
+
+- The portability note moved under the install section, where a reader decides whether their agent
+  can run the steps, instead of sitting after the capability table.
+
 ## [2.5.0] - 2026-12-22
 
 _Commit on 2026-12-22 — ship the fact bank the letter gate imports, and strip the author's setup
@@ -298,7 +324,8 @@ Commit `3ae4f38` — initial skills.
   carries data.
 
 [Unreleased]: ../../commits/main
-[2.5.0]: ../../compare/bd6143b...HEAD
+[2.5.1]: ../../compare/f498034...HEAD
+[2.5.0]: ../../compare/bd6143b...f498034
 [2.4.2]: ../../compare/c56a5b2...HEAD
 [2.4.1]: ../../compare/4fc7005...c56a5b2
 [2.4.0]: ../../compare/62f811e...4fc7005

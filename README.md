@@ -49,6 +49,34 @@ Both hunters refuse to search while the facts file is still a template — that 
 ranking and tracker logic still works, but you will do the browser and spreadsheet steps yourself —
 both skills carry a `## Tool portability` section saying exactly that.
 
+## What you can ask for after install
+
+The skills are process, not a CLI: you talk to your agent. This is the capability list, in the
+order an application actually moves. Everything below lands in a file or a sheet — a chat answer
+alone is not a result.
+
+| You say | What happens | What lands where |
+|---|---|---|
+| "Find <role> jobs in <country> that offer visa sponsorship" | Live search in a fixed priority order (employer ATS → official national portals → major boards), each candidate checked against the sponsorship gate | Rows in the tracker sheet: posting URL, employer, title, apply channel, score |
+| "Find local <role> jobs, remote allowed, above <salary>" | Local gate: open, unexpired, employer named, at or above your floor | LOCAL tab rows |
+| "Screen this ad: <URL>" | `visa_gate()` → `open` / `barred` / `silent`, plus sponsor-register check where the country has one | A verdict with the exact phrases that produced it |
+| "Score these 20 against my CV" | 5-dimension rubric, 1.0–5.0, comparable across a batch | Score + band per row |
+| "Sweep every source and report what each one returned" | One pass, SQLite ledger on `seen(url)`, so no URL is fetched twice ever | Funnel per source, and only new rows appended |
+| "Scan my inbox for recruiter replies and update the tracker" | Reads mail, matches `(employer, title)`, proposes status changes | Proposed changes, written only after you confirm |
+| "Tailor my CV and letter for this row" | Bullets lifted from the fact bank, letter gated (word band, page count, widows, forbidden claims, jargon) | `.docx` CV + 1-page letter `.docx` and `.pdf`, verified |
+| "Draft the email to their HR" | Builds the body, attaches CV + letter + certificate, reads the draft back and asserts the attachment set | A **Gmail draft** — never sent |
+| "What skills am I missing for this track?" | Recurring requirements across the postings you screened | Gap list → upskilling plan |
+| "Draft a follow-up" | Capped at 2 per application | Draft only |
+
+What it will never do, by design: invent a listing, invent an HR address, write a CV fact that
+`candidate-facts.md` §6 forbids, or submit anything. Login-walled and bot-walled portals are handed
+to you in a preview pane — you log in and submit, the agent records the outcome.
+
+First-run checklist: `candidate-facts.md` filled (every `TODO` gone), `JOBHUNT_DIR` built with the
+two bank templates plus `templates/jobhunt/`, tracker placeholders replaced, and an OAuth token
+only if you want Sheets/Gmail. Until the facts file is filled, the hunters refuse to search.
+
+
 ## What each skill does
 
 - **Discovery** — mandatory live search, priority order: employer ATS first, then official
