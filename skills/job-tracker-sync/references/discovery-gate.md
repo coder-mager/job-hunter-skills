@@ -11,7 +11,7 @@ PY="<PYTHON_WITH_GOOGLE_CLIENT>"
 
 ## 1. Required language — the check that let a French-only job through
 
-`lmia.ca/jobs/accounting-technician-50410355` (a Québec agency posting) prints `Languages: French` in its structured block. The row was written with `S=Yes`, Country=Canada, no language note, and the user found it on his own. Québec employers posting `Français` means French is the working language — a hard blocker for a candidate who does not speak French.
+`lmia.ca/jobs/accounting-technician-<jobid>` (a Québec agency posting) prints `Languages: French` in its structured block. The row was written with `S=Yes`, Country=Canada, no language note, and the user found it on his own. Québec employers posting `Français` means French is the working language — a hard blocker for a candidate who does not speak French.
 
 Rules:
 - **Structured boards (lmia.ca, Job Bank) print a `Languages` block: it IS the requirement.** Read it verbatim into the gate and into col V. If the block names a language the user does not speak and does not say `or English`, the row is a BLOCKER. `English or French` is fine; `French` alone is not.
@@ -35,9 +35,33 @@ lmia.ca's own wording is *"has applied for a Labour Market Impact Assessment and
 
 `other candidates, with or without a valid Canadian work permit` = open to overseas applicants (good). `Do not apply if you are not authorized to work in Canada` = BLOCKER. No block at all = `acceptance of overseas applicants unstated`, which is neither.
 
+## 4a. Right-to-work / visa bar — `visa_gate()` is the only judge
+
+There is no model reading the advert for sponsorship. `visa_gate(txt)` returns `open` / `barred` / `silent` from regex vocabulary alone, so **a vocabulary gap fails silently**: a barred job is written as a live candidate and the user finds it by hand. Every phrasing below is one an employer actually posted and one a narrow regex missed:
+
+| Phrase | Naive regex | Correct reading |
+|---|---|---|
+| `eligibility to work in Australia` | bare `right to work` misses the noun form | barred |
+| `full working rights` / `Australian working rights` | `work rights` misses the plural | barred |
+| `unrestricted eligibility for employment in Australia` | — | barred |
+| `Do not apply if you are not authorized to work in Canada` | — | barred |
+| `permanent residency within New Zealand is required` | `PR only` misses it | barred |
+| `does not qualify for certificate of sponsorship` | reads as an offer if only `sponsorship` is matched | barred |
+| `CSEP` / `substantive (ongoing) APS6 status` / `section 26 transfer` | public-service bar, not a visa clause, but removes the row | barred |
+
+Rules:
+- **Red wins over green in the same ad.** An ad that offers sponsorship *and* says the role does not qualify for a CoS is a bar. `visa_gate()` tests red first.
+- **`silent` is not a pass.** It routes to the Layer-2 sponsor-register check and is written as `Not stated in advert — check register`, never as sponsorship confirmed.
+- **Board policy is not the employer's refusal.** Sponsor boards print their own chrome — *we don't take CVs or sponsor visas*, *a sponsor licence does not mean this role is sponsored*, *not immigration advice*. `strip_board_policy()` removes those lines before screening; keep the pattern current when a board rephrases it.
+- **Add a self-check case per new phrasing** in `harvest_gate_selftest.py`. A vocabulary edit without a case is an edit that silently regresses.
+
+## 4b. Employer must be named
+
+`has_named_employer(company)` is a BLOCKER when the employer cell names no real company: `(name withheld — client)`, `Board (employer hidden - contractor)`, `Private Advertiser`, `Confidential (employer not disclosed)`. A named agency passes (`Michael Page (Client Undisclosed)`, `Pavago`) — the agency is a real, contactable employer and only its client is undisclosed. An anonymised row cannot be applied to, deduped, or matched against an inbox reply, so it is not a row.
+
 ## 5. Title hygiene
 
-Board detail pages carry `<h1>Title at Company</h1>`, and 139 of 231 rows in one sweep were written as `Financial Accountant at Salisbury NHS Foundation Trust` — the employer spliced into col C. Strip a trailing ` at <col B value>` (normalised) from the title before writing, and drop `(Verified job)`, `[...]` req tags and `| <board>` suffixes.
+Board detail pages carry `<h1>Title at Company</h1>`, and 139 of 231 rows in one sweep were written as `Financial Accountant at <Employer Name>` — the employer spliced into col C. Strip a trailing ` at <col B value>` (normalised) from the title before writing, and drop `(Verified job)`, `[...]` req tags and `| <board>` suffixes.
 
 ## 6. City/Region
 

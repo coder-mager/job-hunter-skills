@@ -46,8 +46,16 @@ both skills carry a `## Tool portability` section saying exactly that.
 - **Screening** — hard gates before anything is recommended:
   - Global: at least one explicit sponsorship green flag in the JD, zero red flags
     (`no sponsorship`, `must have the right to work`, `citizenship required`, ...).
+    Keywords alone decide: `harvest_gate.py` exposes `visa_gate()` → `open` / `barred` / `silent`,
+    with the vocabulary that catches the phrasings a narrow regex misses (`eligibility to work in
+    <country>`, `full working rights`, `unrestricted eligibility for employment`, `do not apply if you
+    are not authorized to work`, `permanent residency within <country> is required`, `does not qualify
+    for certificate of sponsorship`). Red wins over green in the same ad, `silent` is never a pass,
+    and board policy chrome ("we don't take CVs or sponsor visas") is not the employer's refusal.
     Optional layer 2: check the country's official sponsor register (UK, NZ, AU, NL, IE, CA).
-  - Local: open + unexpired + legitimate employer + at/above your compensation floor.
+  - Local: open + unexpired + legitimate employer + at/above your compensation floor. An employer
+    that is not named (`name withheld`, `employer hidden`, `Private Advertiser`, `Confidential`) is
+    not a row — it cannot be applied to or matched against an inbox reply.
 - **Ranking** — a 5-dimension 1.0–5.0 rubric, so a batch is comparable instead of a vibe.
 - **Sweeping** — one entry point with a SQLite ledger (`seen(url PK)`): a URL is fetched once
   ever, a title prefilter runs on the slug before the fetch, and the report is a funnel per

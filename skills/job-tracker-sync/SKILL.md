@@ -146,7 +146,7 @@ $PY append.py out/sweep_new.json   # stage 4: write + read back
 
 ## Mandatory gate: NO discovery row without `scripts/harvest_gate.py`
 
-Every harvested URL gets fetched and screened **before** it becomes a row. The script returns `PASS / CAUTION / BLOCKER / DEAD / UNVERIFIED` per posting plus `lang_blocker`, `deadline`, `city`, `region`, `onsite`, `visa_field`, `who_text` for cols M/R/S/U/V.
+Every harvested URL gets fetched and screened **before** it becomes a row. The script returns `PASS / CAUTION / BLOCKER / DEAD / UNVERIFIED` per posting plus `lang_blocker`, `deadline`, `city`, `region`, `onsite`, `visa_field`, `visa`, `named_employer`, `who_text` for cols M/R/S/U/V.
 
 ```bash
 PY="<PYTHON_WITH_GOOGLE_CLIENT>"
@@ -164,6 +164,8 @@ Non-negotiables from that gate — these are the mistakes that put a French-only
 5. **Blank city on a UK/AU board is normal.** Only structured CA boards print a parseable `Location City, Region`. Never guess a city to fill the cell.
 6. **`410 Gone` is a real withdrawal, not a WAF block** — but still run the repost-search step before `E=Expired`.
 7. **A repost candidate only counts when the fetched page itself carries both the employer and every title token AND is not an aggregator/mirror.** A web search for `"<title>" "<employer>" jobs` returns mirrors (`restless.co.uk`, `jobs24.co.uk`, `glassdoor` search pages, `jooble`, `jobstore`, `thesun`), board search-result URLs (`/search`, `/job_list`, `/employer/`), and same-named roles in the wrong country (a big-four `Senior Accounts Payable` query returned the same firm's **Malaysia** entity). Reject all of those and only then set `E=Expired` — a mirror row silently becomes `Not Applied` against a page that cannot be applied to.
+8. **A right-to-work bar is a BLOCKER, and keyword vocabulary is the only thing that catches it.** `visa_gate(txt)` returns `open` / `barred` / `silent` — no model judges the ad, so a gap in the vocabulary writes a barred job into the tracker as a live candidate. Red wins over green in the same ad. `silent` is not a pass: it routes to the sponsor-register check and is written `Not stated in advert — check register`. Every new phrasing needs a case in `harvest_gate_selftest.py`. Phrases that already slipped a narrow regex: `eligibility to work in <country>`, `full working rights`, `unrestricted eligibility for employment`, `do not apply if you are not authorized to work`, `permanent residency within <country> is required`, `does not qualify for certificate of sponsorship`.
+9. **An employer that is not named is not a row.** `has_named_employer()` blocks `(name withheld — client)`, `Board (employer hidden)`, `Private Advertiser`, `Confidential (employer not disclosed)`. A named agency passes (`Michael Page (Client Undisclosed)`) — it is a real, contactable employer. An anonymised row cannot be applied to or matched against an inbox reply.
 
 After the append, verify the *written* rows too: fetch back A:Y and re-run the language/deadline assertions against what actually landed in the sheet.
 

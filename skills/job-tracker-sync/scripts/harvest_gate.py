@@ -9,7 +9,7 @@ Prints one verdict per row and writes gated.jsonl with the evidence needed to fi
 cols R/S/U/V honestly. NO row may be appended to the tracker without a PASS or a
 CAUTION from this script — see references/discovery-gate.md.
 """
-import json, re, sys, urllib.request, datetime, concurrent.futures as cf
+import json, os, re, sys, urllib.request, datetime, concurrent.futures as cf
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 # A posted deadline is only a deadline when it is written as one. Never regex a
@@ -102,13 +102,108 @@ def score_pct(v):
     return None
 
 
-MIN_SCORE_PCT = 80.0
+MIN_SCORE_PCT = float(os.environ.get("TRACKER_MIN_SCORE", "80"))
 
 
 def passes_score(raw):
-    """User rule: only >= 4/5 (80%) goes into the tracker. No score is not a pass."""
+    """Entry filter: only >= MIN_SCORE_PCT goes into the tracker (default 80). No score is not a pass."""
     p = score_pct(raw)
     return p is not None and p >= MIN_SCORE_PCT
+
+
+HIDDEN_EMPLOYER = re.compile(
+    r"withheld|employer hidden|\bhidden\b|not disclosed|undisclosed|\bconfidential\b"
+    r"|not shown|private advertiser|employer via|unknown employer", re.I)
+# A named agency is a real, contactable employer — only its client is undisclosed.
+NAMED_AGENCY = re.compile(
+    r"^(michael page|pavago|hays|randstad|robert walters|adecco|hunter campbell"
+    r"|manpower|recruitment|talent|matchatalent|adecco)", re.I)
+
+
+def has_named_employer(company):
+    """A row whose employer cell names no real company is never written.
+
+    `(name withheld — client)`, `Board (employer hidden - contractor)`,
+    `Private Advertiser`, `Confidential (employer not disclosed)` all fail.
+    An agency that names itself passes — the agency is a real, contactable
+    employer; only its client is undisclosed.
+    """
+    c = (company or "").strip()
+    if not c:
+        return False
+    if NAMED_AGENCY.match(c):
+        return True
+    return not HIDDEN_EMPLOYER.search(c)
+
+
+# --- Visa / right-to-work keyword screen (Layer 1) ---------------------------
+# One regex layer is all there is: no model judges the ad, so a vocabulary gap
+# fails silently — a barred job lands in the tracker as a live candidate. Every
+# phrasing below is one an employer actually posted and one a narrow regex missed.
+RTW_GREEN = re.compile(
+    r"visa sponsorship|sponsorship (?:available|provided|offered)|will sponsor"
+    r"|work permit (?:provided|supported)|visa support|relocation package"
+    r"|global mobility|expat package"
+    r"|open to (?:international|overseas) (?:applicants|candidates)"
+    r"|overseas applicants welcome|offshore candidates considered|international candidates encouraged"
+    # country-specific routes
+    r"|\b482\b|skills in demand visa|\b186\b|\bDAMA\b"
+    r"|\bAEWV\b|accredited employer work visa"
+    r"|\bLMIA\b|labour market impact assessment"
+    r"|30% ruling|kennismigrant|recognised sponsor"
+    r"|EU blue card|red[- ]white[- ]red card"
+    r"|certificate of sponsorship|\bCoS\b|skilled worker visa"
+    r"|\bCSEP\b|critical skills employment permit"
+    r"|pay limit scheme|positive list"
+    r"|\bH-1B\b|\bAEP\b|\bPEZA\b", re.I)
+
+RTW_RED = re.compile(
+    r"must have the right to work|right to work in (?:the )?(?:UK|Australia|New Zealand|Canada|Ireland|US)"
+    r"|(?:full|valid|unrestricted|australian|permanent|legal) (?:working|work) rights"
+    r"|working rights in"
+    r"|eligib(?:le|ility) (?:to work|for employment)"
+    r"|not authori[sz]ed to work|do not apply if you are not"
+    r"|no visa sponsorship|no sponsorship|unable to sponsor|will not sponsor"
+    r"|sponsorship (?:is )?not (?:available|offered)"
+    r"|does not qualify for (?:a )?certificate of sponsorship"
+    r"|citizens? only|citizenship (?:is )?required|must be a citizen"
+    r"|\bPR only\b|permanent residents? only|must hold permanent residency"
+    r"|permanent residency(?: (?:within|in) [A-Za-z ]+)? (?:is )?required"
+    r"|(?:must|need to) (?:hold|have) (?:a )?(?:permanent )?residency"
+    r"|residency (?:within|in) [A-Za-z ]+ is required"
+    r"|security clearance|must be security cleared"
+    r"|onshore (?:applicants )?only|local candidates only|currently residing in", re.I)
+
+# Board chrome, not the advert: sponsor boards print their own policy ("we don't
+# take CVs or sponsor visas", "a licence does not mean this role is sponsored",
+# "not immigration advice"). Reading those as the employer's refusal rejects most
+# real pages, so they are stripped before the keyword screen runs.
+BOARD_POLICY = re.compile(
+    r"we (?:do not|don't) (?:take|accept) (?:cvs?|resumes?|visas?)"
+    r"|no sponsorship restrictions|not immigration advice"
+    r"|does not mean (?:this role|the role|a role) is sponsored", re.I)
+
+
+def strip_board_policy(txt):
+    return "\n".join(l for l in txt.splitlines() if not BOARD_POLICY.search(l))
+
+
+def visa_gate(txt):
+    """Keyword-only visa screen: `open` / `barred` / `silent`.
+
+    A refusal outranks an offer in the same ad ("we will sponsor" plus "does not
+    qualify for a CoS" is a bar), so red is tested first. `silent` is NOT a pass:
+    it routes to the sponsor-register check (Layer 2) and is recorded as
+    `Not stated in advert — check register`, never as sponsorship confirmed.
+    """
+    body = strip_board_policy(txt)
+    red = [m.group(0) for m in RTW_RED.finditer(body)]
+    if red:
+        return {"visa": "barred", "red": red[:5], "green": []}
+    green = [m.group(0) for m in RTW_GREEN.finditer(body)]
+    if green:
+        return {"visa": "open", "red": [], "green": green[:5]}
+    return {"visa": "silent", "red": [], "green": []}
 
 
 def lmia_status(txt):
@@ -160,6 +255,8 @@ def gate(row):
     rec["onsite"] = "on site" in low or "on-site" in low or "onsite" in low
     rec["remote"] = "remote" in low and not rec["onsite"]
     rec["visa_field"] = lmia_status(txt)
+    rec["visa"] = visa_gate(txt)
+    rec["named_employer"] = has_named_employer(row.get("company"))
     can, rec["who_text"] = who_can_apply(txt)
 
     city = re.search(r"Location\s*\n?\s*([A-Za-zÀ-ÿ' .\-]+),\s*([A-Za-zÀ-ÿ ]+)", txt)
@@ -173,6 +270,10 @@ def gate(row):
         reasons.append(f"deadline {rec['deadline']} already passed")
     if can == "blocked":
         reasons.append("ad bars candidates without work authorisation")
+    if rec["visa"]["visa"] == "barred":
+        reasons.append("RTW bar in ad: " + "; ".join(rec["visa"]["red"]))
+    if not rec["named_employer"]:
+        reasons.append("employer not named in ad")
 
     if reasons:
         rec["verdict"] = "BLOCKER"
