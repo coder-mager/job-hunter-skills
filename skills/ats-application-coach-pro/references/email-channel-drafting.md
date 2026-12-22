@@ -1,10 +1,10 @@
 # Email-channel application drafting (HR email → Gmail draft)
 
 Use when a job row carries an HR/recruitment email and the application goes out as an email
-with attachments instead of a portal form. Working implementation lives in
-`<SCRIPT_DIR>/draft_batch.py` (letters + drafts) and `.py --go` (Gmail);
-`templates/single_role_gmail_draft.py` is the thin single-role variant — copy it for one-off
-off-tracker postings.
+with attachments instead of a portal form. `templates/single_role_gmail_draft.py` ships with this
+skill: copy it per role — it builds the MIME message, attaches the four files, creates the draft and
+reads it back. There is no batch runner in this repo; loop the copy, or write one from it, and keep
+the dry-run-then-`--go` shape below.
 
 ## Two interpreters (do not mix them)
 
@@ -34,6 +34,12 @@ Never pip-install into <WORD_PYTHON> to "fix" this — the split is the setup.
    `Action Notes` column and keep the status at `Not Applied`; flip to `Applied` only when the
    user confirms they pressed Send. Same split for the sheet: append the note immediately (it
    is cheap and reversible), hold the status flip for the confirmation.
+7. **Every reply that reports a draft id ends with an explicit reminder to check it.** The draft is
+   the deliverable, not the application: say "open Gmail → Drafts and check `<subject>` — recipient,
+   body, and all attachments — before you press Send" and name the draft id again. A pass, a read-back
+   and an attachment assert prove the draft *exists in the API*; only the user can see it in their
+   own Drafts folder, and an unreviewed draft that sits there is an application that never happened.
+   Do not imply it was sent, and do not count it as applied.
 
 ## Email body shape (user-approved)
 
@@ -97,9 +103,9 @@ why you are writing anyway (the sponsorship file may still be open, or a similar
 up), and a line asking that it be forwarded to whoever handles hiring — an email that ignores
 the closed state reads as mass-applied. If the only address is a personal free-mail contact from
 the ad, say in the summary that its continued monitoring is unverified and name the fallback the
-ad published (phone / postal address). Reuse
-`apply_engine/channels/gmail.build_message(...)` and `sender_address(g)` for the MIME/attach
-work instead of hand-rolling `EmailMessage`.
+ad published (phone / postal address). If the user happens to have an `apply_engine` helper installed (it is not part of this repo),
+`apply_engine/channels/gmail.build_message(...)` and `sender_address(g)` do the MIME/attach work;
+otherwise hand-roll `EmailMessage` — see "If the shared Gmail helper is unavailable" below.
 
 ## Deliberate downlevel clause
 
@@ -113,7 +119,8 @@ a real job and a team to learn local practice from. It converts the biggest obje
 
 Two render paths exist. `templates/cover_letter_render.py` holds the house style in `CANDIDATE`/
 `TARGET`/`BODY` and has `count()`/`verify()`/`dump()`. For a one-off letter, a JSON spec +
-`productivity/docx/scripts/docx_create.py` is shorter: blocks of
+`docx_create.py` from the separate `productivity/docx` skill is shorter (it is not in this repo —
+see `letter-generator-python.md`): blocks of
 `{"type":"paragraph","style":"LBody","text":…}` and `{"type":"bullet_list","items":[…]}`,
 with `LName` 14 pt bold / `LContact` 9 pt / `LBody` 10.5 pt and A4 margins
 `{top:14, bottom:12, left:20, right:20}` mm. Put the prose in module-level constants and assert

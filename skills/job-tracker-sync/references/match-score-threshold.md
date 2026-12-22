@@ -27,7 +27,12 @@ Write the score in the modern form `Medium-High (80% - 4.0/5.0)` so the percent 
 
 ## How to score (compute, don't guess)
 
-**Use `scripts/score_match.py`.** It implements the five-axis rubric below deterministically against `PROFILE` (built from `your CV`) and applies the caps. `python score_match.py` runs its 7-case self-check. Do not hand-assign a percentage.
+**Use `scripts/score_match.py`.** It implements the five-axis rubric below deterministically against `PROFILE` (built from `your CV`) and applies the caps. `python score_match.py` runs its 8-case self-check. Do not hand-assign a percentage.
+
+**This is the only fit score in the repo.** The 1.0–5.0 rubric in the hunters is the same five
+axes stated in human terms; the deterministic file is what produces the number, so the sheet and
+the chat report can never disagree. `resume-ats-optimizer` scores a *different* thing — keyword
+coverage of one resume against one JD — and never writes col N.
 
 | Axis | 5/5 looks like | 1/5 looks like |
 |---|---|---|

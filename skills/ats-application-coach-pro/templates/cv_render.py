@@ -5,6 +5,7 @@ After build(): copy the .docx to a plain scratch name and run
   scripts/page_count.ps1 -Docx <scratch.docx> -Pdf <scratch.pdf>
   scripts/last_line_words.py <scratch.pdf>   # 1-2 word tails are defects
 """
+import html
 import os
 import re
 import zipfile
@@ -164,14 +165,23 @@ def dump(path):
 def verify(path):
     with zipfile.ZipFile(path) as zf:
         xml = zf.read("word/document.xml").decode("utf8")
-    flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", xml)).lower()
+    # Strip only real XML tags. Replacing `<[^>]+>` would also eat the literal
+    # placeholders (`<FULL NAME>`), so the placeholder scan could never fire.
+    runtext = " ".join(re.findall(r"<w:t(?: [^>]*)?>(.*?)</w:t>", xml, re.S))
+    text = html.unescape(runtext)
+    flat = " ".join(text.split()).lower()
     print("saved", path, os.path.getsize(path), "bytes")
     print("banned hits", [b for b in BANNED if b in flat])
     print("job-id leak", "job-" in flat)
-    print("placeholders", re.findall(r"\[[^\]]*\]", flat))
-    words = len(re.sub(r"<[^>]+>", " ", xml).split())
+    left = re.findall(r"\[[^\]]*\]|<[^>]{2,}>", text)
+    print("placeholders", left)
+    words = len(text.split())
     print("docx words", words, "(one-page budget ~460-470)")
+    if left:
+        print("FIX BEFORE DELIVERY — unfilled template placeholders")
+    return left
 
 
 if __name__ == "__main__":
-    verify(build())
+    import sys
+    sys.exit(1 if verify(build()) else 0)

@@ -34,6 +34,11 @@ def main(argv):
         print(__doc__)
         return 2
     pdf, must = argv[1], argv[2:]
+    if not pdf.lower().endswith(".pdf"):
+        # pymupdf will happily open a .docx as a nonsense document and report a
+        # fake page count, which reads as a real defect. Refuse instead.
+        print(f"FAIL — {pdf!r} is not a PDF; run scripts/docx_to_pdf.py first")
+        return 2
     pages, defects = check(pdf, must)
     print(f"pages {pages}")
     for d in defects:

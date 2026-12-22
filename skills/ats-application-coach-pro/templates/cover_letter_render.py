@@ -17,6 +17,7 @@ The spacing defaults (space_after=5, 0.6/0.55 in vertical margins) are tuned so 
 ONE page in Word. The older 7/0.75/0.7 values spilled it to page 2 at the same
 word count. Verify with scripts/page_count.ps1 rather than trusting the count.
 """
+import html
 import os
 import re
 import zipfile
@@ -174,21 +175,28 @@ def verify(path):
 
     with zipfile.ZipFile(path) as zf:
         xml = zf.read("word/document.xml").decode("utf8")
-    flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", xml))
+    # Strip only real XML tags: `<[^>]+>` would also eat literal placeholders
+    # such as `<Target City>`, so the placeholder scan could never fire.
+    text = html.unescape(" ".join(re.findall(r"<w:t(?: [^>]*)?>(.*?)</w:t>", xml, re.S)))
+    flat = " ".join(text.split())
     hits = [b for b in BANNED if b in flat.lower()]
 
     print("saved", path, os.path.getsize(path), "bytes")
     print("prose words", words, "prose chars", chars)
     print("banned hits", hits)
     print("job-id leak", "JOB-" in flat)
-    print("placeholders", re.findall(r"\[[^\]]*\]", flat))
+    left = re.findall(r"\[[^\]]*\]|<[^>]{2,}>", flat)
+    print("placeholders", left)
     if words > 340:
         print("LONG: 340+ prose words almost always renders to 2 pages -- check page count")
-    if hits or "JOB-" in flat:
+    if hits or "JOB-" in flat or left:
         print("FIX BEFORE DELIVERY")
+    return bool(hits or "JOB-" in flat or left)
 
 
 if __name__ == "__main__":
+    import sys
     count()
-    verify(build())
+    bad = verify(build())
     dump(OUT)
+    sys.exit(1 if bad else 0)

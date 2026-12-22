@@ -160,6 +160,8 @@ Before adding ANY role to the Master Plan or recommending an application:
 
 ### 3\. Single Master Plan Google Sheet Updates & Gmail Status Sync
 
+`job-tracker-sync` owns the tab layout, column letters, ID prefixes and the routing rule; this section states only what a hunt must do to be accepted by it.
+
   - Always update the user's single native Google Sheets Master Plan via the `google-workspace` skill. Never generate duplicate v2/v3/v4 Excel files unless explicitly asked for an offline export.
   - **Credential caveat:** you must supply your own Google OAuth token (`google_token.json` / `google_client_secret.json`); nothing ships authenticated here. Two things bite when calling the Sheets API directly: the system `python3`/`python` often lacks the `google` packages (`ModuleNotFoundError: No module named 'google'`), and `gws` CLI may be absent. Run every API snippet under the interpreter that has `googleapiclient` installed (or a venv) and load the token with `Credentials.from_authorized_user_file(...)` → `build('sheets','v4')`, per the `sheets-bulk-write` reference inside the `google-workspace` skill (not this repo). Only fall back to a local `.xlsx` export if that token genuinely reports `NOT_AUTHENTICATED`.
   - Preserve all user-entered Application Statuses, Date Applied, Follow-Up Dates, and notes.

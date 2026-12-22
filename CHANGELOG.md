@@ -27,6 +27,64 @@ comparison links at the bottom resolve against commit hashes rather than version
 
 _Nothing yet._
 
+## [2.6.1] - 2026-12-23
+
+_Commit on 2026-12-23 — stop the five skills from describing the same artifact twice, and make every
+gate in the render pipeline able to fail._
+
+`score_match.py` existed in two skills with two different bodies, and the copy nothing referenced
+carried a duplicate `"years"` key. A reader could follow either and get a different number. Meanwhile
+three reference docs named helpers that live outside this repo as though they were local files, and
+two gates reported success on output that was never checked. Found by asking which skill owns which
+artifact, which is now written down.
+
+### Added
+
+- `AGENTS.md` `## Skill boundaries (one owner per artifact)` — a table naming the single owner of
+  the tracker layout, the fit score, the coverage score, the visa gate, the facts file, the render
+  pipeline and the Gmail draft path, plus the rule that a duplicate file name in two skills is a bug
+  and a referenced-but-absent helper must say so in the same sentence.
+- CI (`.github/workflows/checks.yml`, `.github/check_changelog.py`, `.github/check_leak.py`) —
+  every script compiles, every JSON template parses, four selftests run, personal identifiers and
+  machine paths are scanned, the changelog shape is validated, and the shipped templates must fail
+  their placeholder gate.
+- `templates/jobhunt/` (`provenance.py`, `bank.py`) and a self-check for `check_local_jargon.py`, so
+  the fact-bank gates are exercised rather than asserted.
+
+### Changed
+
+- `job-tracker-sync/references/match-score-threshold.md` — the fit score is now named as the only
+  fit score in the repo, with the 8-case self-check count corrected, and `resume-ats-optimizer` is
+  explicitly the keyword-coverage score instead, which never writes col N.
+- `resume-ats-optimizer/SKILL.md` — `Step 3` says coverage answers "would this JD's search terms
+  find my resume", not "should I apply", and forbids writing the number into a tracker row.
+- `global-job-hunter-pro` and `local-job-hunter-pro` — the tracking section starts by naming
+  `job-tracker-sync` as the owner of tab layout, column letters, ID prefixes and routing, so the
+  hunter prose cannot drift from the tracker prose.
+- `ats-application-coach-pro/scripts/verify_cover_letter.py` — refuses a non-PDF input (exit 2),
+  because a PDF library opened a `.docx` as a junk document and reported a false page count.
+- `templates/cv_render.py` and `templates/cover_letter_render.py` — the placeholder gate now reads
+  `<w:t>` text and fails the build (exit 1) instead of printing an always-empty list.
+- `README.md` `## Prerequisites`, `requirements.txt`, OAuth steps (carried from `2.6.0` work, first
+  documented here as one tutorial).
+
+### Removed
+
+- `skills/global-job-hunter-pro/scripts/score_match.py` — duplicate of the tracker's scorer, with
+  `"years": 11` declared twice and no Markdown reference anywhere. The tracker copy is the one
+  CI runs and the one the threshold doc names.
+- Phantom references to `<SCRIPT_DIR>/draft_batch.py` and `apply_engine/channels/gmail` presented as
+  if shipped here; both now say they are external, and `templates/single_role_gmail_draft.py` is
+  named as the shipped path.
+
+### Fixed
+
+- `ats-application-coach-pro/references/email-channel-drafting.md` — step 7 requires every reply
+  that reports a draft id to end with an explicit "open Gmail → Drafts and check `<subject>`"
+  reminder, because a draft the user never opens is an application that never happened.
+- `docx_create` references — name the `productivity/docx` skill as the source, so an agent stops
+  hunting for a file that does not exist in this checkout.
+
 ## [2.6.0] - 2026-12-22
 
 _Commit on 2026-12-22 — make the tutorial self-sufficient: prerequisites, dependency file, OAuth
@@ -354,10 +412,11 @@ Commit `3ae4f38` — initial skills.
   carries data.
 
 [Unreleased]: ../../commits/main
-[2.6.0]: ../../compare/a3c342f...HEAD
+[2.6.1]: ../../compare/34fef4d...HEAD
+[2.6.0]: ../../compare/a3c342f...34fef4d
 [2.5.1]: ../../compare/f498034...a3c342f
 [2.5.0]: ../../compare/bd6143b...f498034
-[2.4.2]: ../../compare/c56a5b2...HEAD
+[2.4.2]: ../../compare/c56a5b2...bd6143b
 [2.4.1]: ../../compare/4fc7005...c56a5b2
 [2.4.0]: ../../compare/62f811e...4fc7005
 [2.3.0]: ../../compare/02e7010...62f811e
@@ -369,4 +428,3 @@ Commit `3ae4f38` — initial skills.
 [2.0.1]: ../../compare/5cf884f...565599e
 [2.0.0]: ../../compare/3ae4f38...5cf884f
 [1.0.0]: ../../commit/3ae4f38
-

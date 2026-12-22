@@ -4,7 +4,8 @@ Two defects the user reports back on spec-rendered letters, both avoidable befor
 
 ## 1. Two fonts, because `List Bullet` does not inherit the body style
 
-`docx_create` renders `{"type": "bullet_list", ...}` with Word's built-in `List Bullet` style (see `docx_create.py` `add_block`), which inherits **Cambria 11 pt** from the template's Normal. Declaring an `LBody` style at Calibri 10.2 does not reach the list, so bullets render a full point larger and in a different typeface than the paragraphs. The user reads it as "kok ukuran font beda, gimana sih, yang rapih dong".
+`docx_create` (from the separate `productivity/docx` skill, not this repo) renders
+`{"type": "bullet_list", ...}` with Word's built-in `List Bullet` style (see its `add_block`), which inherits **Cambria 11 pt** from the template's Normal. Declaring an `LBody` style at Calibri 10.2 does not reach the list, so bullets render a full point larger and in a different typeface than the paragraphs. The user reads it as "kok ukuran font beda, gimana sih, yang rapih dong".
 
 Fix after `docx_create` returns, before the PDF export:
 

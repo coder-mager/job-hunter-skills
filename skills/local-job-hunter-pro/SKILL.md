@@ -116,6 +116,8 @@ Before adding ANY role to `Job Tracker (LOCAL)` or recommending an application:
 
 ### 3. Single Master Plan Google Sheet Updates (`Job Tracker (LOCAL)`) & Gmail Status Sync
 
+`job-tracker-sync` owns the tab layout, column letters, ID prefixes and the routing rule; this section states only what a hunt must do to be accepted by it.
+
 - Always update the user's single native Google Sheets Master Plan on the `Job Tracker (LOCAL)` tab, using the `google_api.py` script inside the `google-workspace` skill (or `gws` if installed). Keep `Job Tracker (INTL)` strictly for overseas roles, and never create duplicate Excel files unless explicitly requested. Those two paths belong to `google-workspace`, not to this skill.
 - **Credential caveat:** nothing ships authenticated — you must supply your own Google OAuth token (`google_token.json` / `google_client_secret.json`), see the `google-workspace` skill. Two things bite when calling the Sheets API directly: the system `python3`/`python` often lacks the `google` packages (`ModuleNotFoundError: No module named 'google'`), and the `gws` CLI may be absent. Run every API snippet under the interpreter that actually has `googleapiclient` installed (or a venv) and load the token with `Credentials.from_authorized_user_file(...)` → `build('sheets','v4')`, per the `sheets-bulk-write` reference inside the `google-workspace` skill (not this repo). **A token file that exists is not proof the write will work** — probe with one read of the tab metadata before the batch. Only fall back to a local `.xlsx` export when the token genuinely reports `NOT_AUTHENTICATED` (or the proxy/scope blocks writes), and say which of the two it was. Offline fallback recipe: `references/sheet-export-csv.md`.
 

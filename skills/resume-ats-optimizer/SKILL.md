@@ -100,7 +100,13 @@ For each keyword in job description:
 Match Score = (Keywords Matched / Total Required Keywords) × 100
 ```
 
-Target 80%+ for a strong match. Mandatory-licence keywords (`must be ACA/CPA/RN`, language
+**This is a keyword-coverage score, not the job-fit score.** Coverage answers "would this JD's
+search terms find my resume"; fit answers "is this a job I should apply to". The fit score (the
+5-dimension rubric, col N in the tracker) belongs to `job-tracker-sync` and is computed by
+`scripts/score_match.py`; never write this coverage number into a tracker row and never present
+this one as a pass/fail gate. Report both when both are useful, each labelled.
+
+Target 80%+ coverage for a strong match. Mandatory-licence keywords (`must be ACA/CPA/RN`, language
 requirements) are blockers, not percentages — flag them separately and never let a high
 average hide one.
 

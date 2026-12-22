@@ -31,7 +31,7 @@ read `README.md`. For the why behind a change, read `CHANGELOG.md`.
 
 ## Before you commit
 
-Run the checks the CI-less repo relies on:
+Run the checks CI runs:
 
 ```bash
 # every script parses
@@ -46,11 +46,39 @@ cd ../../.. && python skills/ats-application-coach-pro/scripts/check_local_jargo
 python skills/job-tracker-sync/scripts/harvest_gate_selftest.py
 python skills/job-tracker-sync/scripts/score_match.py
 
-# leak scan
-grep -rilE "<your real name>|<your email>|<your employer>|C:\\\\Python3" . --exclude-dir=.git
+# leak scan — the patterns live in one file, .github/check_leak.py
+python .github/check_leak.py
+
+# changelog shape
+python .github/check_changelog.py
 ```
 
-Then diff the staged tree for the same patterns before pushing: `git diff --cached | grep -nE ...`.
+CI runs the same list on every push and pull request (`.github/workflows/checks.yml`), so a gate
+that stops working is a red X rather than something a reviewer has to remember.
+
+## Skill boundaries (one owner per artifact)
+
+Five skills ship here and three of them describe the same tracker. Overlapping prose is how two
+files start disagreeing — `score_match.py` once existed in two skills with two different bodies.
+Each artifact has exactly one owner; the other skills point at it instead of restating it.
+
+| Artifact | Owner | Everyone else |
+|---|---|---|
+| Tracker tab layout, column letters, ID prefixes (`LOC-`/`JOB-`), routing rule | `job-tracker-sync` | link to `job-tracker-sync`, never restate a column letter |
+| The job-fit score (5 dimensions, col N) | `job-tracker-sync` `scripts/score_match.py` | the hunters state the rubric in plain words; the number comes from the script |
+| Keyword-coverage score (resume vs one JD) | `resume-ats-optimizer` | never writes col N, never called a pass/fail gate |
+| `visa_gate()` and the discovery gate | `job-tracker-sync` `scripts/harvest_gate.py` | the hunters and the coach call it; they do not reimplement the vocabulary |
+| Candidate facts (`candidate-facts.md`) | `ats-application-coach-pro` (template at repo root) | the hunters read it and refuse to search while it is a template |
+| CV/letter render and the delivery gates | `ats-application-coach-pro` | — |
+| Gmail draft creation | `ats-application-coach-pro` `templates/single_role_gmail_draft.py` | — |
+
+**A duplicate file name in two skills is a bug, not a convenience.** If a script is needed by two
+skills, keep one copy and make the second reference the first — two copies drift, and the copy that
+nobody references is the one that silently keeps the old behaviour.
+
+**Referenced-but-absent is a bug too.** A reference doc may describe a helper that lives outside
+this repo (`docx_create.py` from `productivity/docx`, an `apply_engine` package) only if it says so
+in the same sentence. A path that reads like a local file and is not one sends the agent hunting.
 
 ## Adding a skill
 

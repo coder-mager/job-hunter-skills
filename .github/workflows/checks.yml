@@ -1,0 +1,63 @@
+name: checks
+
+# The repo has no build step, but it does have gates that cannot fail silently.
+# Run them on every push so a gate that stops working is a red X, not a discovery.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Only what the checks need. pywin32 is Windows-only and the Gmail/Sheets
+      # libraries are not exercised here, so requirements.txt is not installed.
+      - name: Install check dependencies
+        run: python -m pip install --quiet python-docx pymupdf
+
+      - name: Every script parses
+        run: |
+          git ls-files -co --exclude-standard "*.py" | while read -r f; do
+            python -m py_compile "$f" || { echo "FAIL $f"; exit 1; }
+          done
+
+      - name: Every JSON template parses
+        run: |
+          for f in *.json skills/*/references/*.json; do
+            python -c "import json,sys; json.load(open(sys.argv[1], encoding='utf8'))" "$f" \
+              || { echo "BAD $f"; exit 1; }
+          done
+
+      - name: Fact-bank gates
+        working-directory: skills/ats-application-coach-pro/templates
+        run: |
+          python -m jobhunt.provenance
+          python -m jobhunt.bank
+
+      - name: Script self-checks
+        run: |
+          python skills/ats-application-coach-pro/scripts/check_local_jargon_selftest.py
+          python skills/job-tracker-sync/scripts/harvest_gate_selftest.py
+          python skills/job-tracker-sync/scripts/score_match.py
+
+      - name: Templates build and refuse when unfilled
+        run: |
+          export CV_OUT_DIR="$RUNNER_TEMP" LETTERS_DIR="$RUNNER_TEMP"
+          cd skills/ats-application-coach-pro/templates
+          # An unfilled template must exit 1. Exit 0 means the placeholder gate broke.
+          if python cv_render.py; then echo "cv_render passed an unfilled template"; exit 1; fi
+          if python cover_letter_render.py; then echo "letter passed an unfilled template"; exit 1; fi
+
+      - name: Leak scan (personal identifiers and machine paths)
+        run: python .github/check_leak.py
+
+      - name: Changelog shape
+        run: python .github/check_changelog.py
